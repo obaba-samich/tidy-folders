@@ -21,6 +21,10 @@ public final class FolderStyle {
     public static final int NAME_COLOR = 0xFFFFFFFF;
     public static final int INFO_COLOR = 0xFF808080;
     public static final Identifier FOLDER_SPRITE = Identifier.fromNamespaceAndPath(TidyFolders.MOD_ID, "folder/folder");
+    /**
+     * A light grey copy of the folder icon, tinted with the folder's color.
+     */
+    public static final Identifier FOLDER_TINT_SPRITE = Identifier.fromNamespaceAndPath(TidyFolders.MOD_ID, "folder/folder_tint");
     public static final Identifier OPEN_SPRITE = Identifier.withDefaultNamespace("server_list/join");
     public static final Identifier OPEN_HIGHLIGHTED_SPRITE = Identifier.withDefaultNamespace("server_list/join_highlighted");
 
@@ -28,11 +32,15 @@ public final class FolderStyle {
     }
 
     /**
-     * Draws the folder's own icon if it has one, otherwise the shared folder icon.
+     * Draws the folder's own icon if it has one, otherwise the shared folder icon in the folder's color.
+     *
+     * @param color 0xRRGGBB, or {@link FolderColor#NONE} for the plain folder icon
      */
-    public static void icon(GuiGraphicsExtractor graphics, @Nullable Identifier customIcon, int x, int y, int size) {
+    public static void icon(GuiGraphicsExtractor graphics, @Nullable Identifier customIcon, int color, int x, int y, int size) {
         if (customIcon != null) {
             graphics.blit(RenderPipelines.GUI_TEXTURED, customIcon, x, y, 0, 0, size, size, size, size, size, size);
+        } else if (color != FolderColor.NONE) {
+            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOLDER_TINT_SPRITE, x, y, size, size, 0xFF000000 | color);
         } else {
             graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOLDER_SPRITE, x, y, size, size);
         }
@@ -67,7 +75,14 @@ public final class FolderStyle {
     }
 
     /**
-     * The item count line, like "3 items".
+     * The tooltip line with everything inside a folder, nested folders included.
+     */
+    public static Component total(int items) {
+        return Component.translatable("tidyfolders:folder.total", items).withColor(INFO_COLOR);
+    }
+
+    /**
+     * The item count line, like "3 items": what is directly inside the folder, folders included.
      */
     public static Component count(int items) {
         return Component.translatable(items == 1 ? "tidyfolders:folder.item" : "tidyfolders:folder.items", items);

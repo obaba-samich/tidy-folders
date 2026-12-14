@@ -39,6 +39,13 @@ public interface AbstractEntry<T extends ObjectSelectionList<E>, E extends Objec
 
     void setName(String name);
 
+    /**
+     * The folder color as 0xRRGGBB, or {@link FolderColor#NONE}.
+     */
+    int getColor();
+
+    void setColor(int color);
+
     default void entrySelectionConfirmed(T listWidget) {
         client.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
     }

@@ -3,13 +3,15 @@ package io.github.obabasamich.tidyfolders.gui.screen;
 import io.github.obabasamich.tidyfolders.TidyFolders;
 import io.github.obabasamich.tidyfolders.api.EntryType;
 import io.github.obabasamich.tidyfolders.gui.AbstractEntry;
+import io.github.obabasamich.tidyfolders.gui.AbstractFolderEntry;
+import io.github.obabasamich.tidyfolders.gui.FolderColor;
+import io.github.obabasamich.tidyfolders.gui.IconPicker;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
-import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.client.gui.layouts.*;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,11 +20,6 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Util;
 import org.jspecify.annotations.NonNull;
-import org.lwjgl.sdl.SDLDialog;
-import org.lwjgl.sdl.SDLError;
-import org.lwjgl.sdl.SDL_DialogFileCallbackI;
-import org.lwjgl.sdl.SDL_DialogFileFilter;
-import org.lwjgl.system.MemoryUtil;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -35,10 +32,6 @@ import java.util.concurrent.CompletionException;
 import java.util.function.Function;
 
 public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, E extends ObjectSelectionList.Entry<E>> extends Screen {
-    private static final SDL_DialogFileFilter.Buffer PNG_FILTERS = SDL_DialogFileFilter.malloc(1)
-            .name(MemoryUtil.memUTF8("PNG files"))
-            .pattern(MemoryUtil.memUTF8("png"));
-    private static final SystemToast.SystemToastId SELECT_ICON = new SystemToast.SystemToastId();
     private final Screen parent;
     /**
      * This is called when this screen should be closed.
@@ -65,6 +58,10 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
     private final Map<EntryType, Button> entryTypeButtons = new HashMap<>();
     private Button buttonDone;
     private boolean iconChanged;
+    /**
+     * The folder color being edited, saved on done.
+     */
+    private int color;
 
     /**
      * Creates an edit entry screen for a new entry.
@@ -93,6 +90,7 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
         this.factory = factory;
         this.entry = entry;
         this.newEntry = newEntry;
+        this.color = entry.getColor();
     }
 
     protected abstract List<EntryType> getEntryTypes();
@@ -119,6 +117,13 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
         nameField.setValue(entry.getValue());
         nameField.setResponder(this::updateDoneButton);
         content.addChild(CommonLayouts.labeledElement(font, nameField, typeEnterName));
+
+        if (entry instanceof AbstractFolderEntry<?, ?>) {
+            content.addChild(FolderColor.button(() -> color, newColor -> {
+                color = newColor;
+                updateDoneButton(nameField.getValue());
+            }, 200));
+        }
 
         LinearLayout iconLayout = content.addChild(LinearLayout.horizontal().spacing(4));
         iconLayout.addChild(Button.builder(Component.translatable("tidyfolders:entry.icon.select"), this::selectIcon).width(98).build());
@@ -180,6 +185,7 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
      */
     private void saveAndClose() {
         entry.setValue(nameField.getValue());
+        entry.setColor(color);
         callback.accept(true);
     }
 
@@ -202,26 +208,11 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
      * @param text the text to check for changes
      */
     private void updateDoneButton(String text) {
-        buttonDone.active = newEntry || !entry.getValue().equals(text) || iconChanged;
+        buttonDone.active = newEntry || !entry.getValue().equals(text) || iconChanged || color != entry.getColor();
     }
 
     private void selectIcon(Button button) {
-        SDL_DialogFileCallbackI callback = (_, filelist, _) -> {
-            if (filelist == MemoryUtil.NULL) {
-                TidyFolders.LOGGER.error("Failed to open file dialog: {}", SDLError.SDL_GetError());
-                minecraft.execute(() -> minecraft.gui.toastManager().addToast(new SystemToast(SELECT_ICON, Component.translatable("tidyfolders:entry.icon.selectFailed"), Component.empty())));
-                return;
-            }
-            long file = MemoryUtil.memGetAddress(filelist);
-            if (file == MemoryUtil.NULL) {
-                minecraft.execute(() -> minecraft.gui.toastManager().addToast(new SystemToast(SELECT_ICON, Component.translatable("tidyfolders:entry.icon.selectedNone"), Component.empty())));
-                return;
-            }
-
-            loadIcon(MemoryUtil.memUTF8(file));
-        };
-
-        SDLDialog.SDL_ShowOpenFileDialog(callback, MemoryUtil.NULL, minecraft.getWindow().handle(), PNG_FILTERS, (CharSequence) null, false);
+        IconPicker.pick(path -> loadIcon(path.toString()));
     }
 
     private void loadIcon(String path) {
@@ -235,10 +226,10 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
             entry.getCustomIconTexture().upload(image);
             iconChanged = true;
             updateDoneButton(nameField.getValue()); // Needed because the screen stays the same throughout the dialog
-            minecraft.gui.toastManager().addToast(new SystemToast(SELECT_ICON, Component.translatable("tidyfolders:entry.icon.selectSuccess"), Component.empty()));
+            IconPicker.toast("tidyfolders:entry.icon.selectSuccess");
         }, minecraft).exceptionallyAsync(e -> {
             TidyFolders.LOGGER.error("Failed to read custom icon file for entry {}", entry, e);
-            minecraft.gui.toastManager().addToast(new SystemToast(SELECT_ICON, Component.translatable("tidyfolders:entry.icon.selectFailed"), Component.empty()));
+            IconPicker.toast("tidyfolders:entry.icon.selectFailed");
             return null;
         }, minecraft);
     }

@@ -140,7 +140,7 @@ public final class PackFolders {
         for (Map.Entry<String, List<PackSelectionModel.Entry>> subfolder : subfolders.entrySet()) {
             String path = join(folder, subfolder.getKey());
             Identifier icon = PackFolderIcons.get(packDir.resolve(path));
-            PackFolderEntry entry = new PackFolderEntry(list, screen, path, subfolder.getKey(), icon, subfolder.getValue(), countFolders(packDir.resolve(path)));
+            PackFolderEntry entry = new PackFolderEntry(list, screen, path, subfolder.getKey(), icon, PackFolderMeta.color(packDir.resolve(path)), subfolder.getValue(), countFolders(packDir.resolve(path)));
             entry.setHeight(ENTRY_HEIGHT);
             rows.add(index++, entry);
         }
@@ -223,7 +223,7 @@ public final class PackFolders {
         String relative;
         if (entry instanceof PackFolderEntry folder) {
             String path = folder.getFolder();
-            if (accessor.tidyfolders$getModel().getSelected().map(PackFolders::folderOf).anyMatch(inside -> inside.equals(path) || inside.startsWith(path + "/"))) {
+            if (hasEnabledPacks(screen, path)) {
                 return null;
             }
             relative = path;
@@ -234,6 +234,80 @@ public final class PackFolders {
         }
         Path file = packDir.resolve(relative).normalize();
         return !file.equals(packDir) && file.startsWith(packDir) && Files.exists(file, LinkOption.NOFOLLOW_LINKS) ? file : null;
+    }
+
+    /**
+     * Whether a folder or any folder inside it holds an enabled pack. Such folders are not moved, renamed or deleted.
+     */
+    public static boolean hasEnabledPacks(PackSelectionScreen screen, String folder) {
+        return ((PackSelectionScreenAccessor) screen).tidyfolders$getModel().getSelected().map(PackFolders::folderOf)
+                .anyMatch(inside -> inside.equals(folder) || inside.startsWith(folder + "/"));
+    }
+
+    /**
+     * Renames a folder, never onto something that is already there.
+     *
+     * @return whether it was renamed
+     */
+    public static boolean rename(PackSelectionScreen screen, String folder, String name) {
+        if (!isValidName(name) || hasEnabledPacks(screen, folder)) {
+            return false;
+        }
+        Path dir = ((PackSelectionScreenAccessor) screen).tidyfolders$getPackDir().resolve(folder);
+        Path target = dir.resolveSibling(name.strip());
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+            return false;
+        }
+        try {
+            Files.move(dir, target);
+            return true;
+        } catch (IOException e) {
+            TidyFolders.LOGGER.warn("Failed to rename pack folder {} to {}", dir, name, e);
+            return false;
+        }
+    }
+
+    /**
+     * Deletes a folder like the world and server screens do: what is inside goes to the parent folder first. Nothing is
+     * deleted if something inside would replace a file of the parent folder; only the folder's own folder.json and icons
+     * are deleted with it.
+     *
+     * @return whether it was deleted
+     */
+    public static boolean deleteFolder(PackSelectionScreen screen, String folder) {
+        if (folder.isEmpty() || hasEnabledPacks(screen, folder)) {
+            return false;
+        }
+        Path dir = ((PackSelectionScreenAccessor) screen).tidyfolders$getPackDir().resolve(folder);
+        Path parentDir = dir.getParent();
+        List<Path> contents;
+        try (Stream<Path> list = Files.list(dir)) {
+            contents = list.toList();
+        } catch (IOException e) {
+            TidyFolders.LOGGER.warn("Failed to list pack folder {}", dir, e);
+            return false;
+        }
+        List<Path> moving = contents.stream().filter(content -> !PackFolderMeta.isMetaFile(content)).toList();
+        if (moving.stream().anyMatch(content -> Files.exists(parentDir.resolve(content.getFileName().toString()), LinkOption.NOFOLLOW_LINKS))) {
+            return false;
+        }
+        for (Path content : moving) {
+            if (!move(content, parentDir)) {
+                return false;
+            }
+        }
+        try {
+            for (Path content : contents) {
+                if (PackFolderMeta.isMetaFile(content)) {
+                    Files.deleteIfExists(content);
+                }
+            }
+            Files.delete(dir);
+            return true;
+        } catch (IOException e) {
+            TidyFolders.LOGGER.warn("Failed to delete pack folder {}", dir, e);
+            return false;
+        }
     }
 
     /**
@@ -291,10 +365,10 @@ public final class PackFolders {
      * @return whether it was created
      */
     public static boolean createFolder(Path parentDir, String name) {
-        String cleaned = name.strip();
-        if (cleaned.isEmpty() || cleaned.equals(".") || cleaned.equals("..") || cleaned.contains("/") || cleaned.contains("\\")) {
+        if (!isValidName(name)) {
             return false;
         }
+        String cleaned = name.strip();
         try {
             Files.createDirectory(parentDir.resolve(cleaned));
             return true;
@@ -302,6 +376,14 @@ public final class PackFolders {
             TidyFolders.LOGGER.warn("Failed to create pack folder {} in {}", cleaned, parentDir, e);
             return false;
         }
+    }
+
+    /**
+     * Folder names can't be empty, contain path separators or be . and ..
+     */
+    public static boolean isValidName(String name) {
+        String cleaned = name.strip();
+        return !cleaned.isEmpty() && !cleaned.equals(".") && !cleaned.equals("..") && !cleaned.contains("/") && !cleaned.contains("\\");
     }
 
     public static String folderOf(PackSelectionModel.Entry pack) {

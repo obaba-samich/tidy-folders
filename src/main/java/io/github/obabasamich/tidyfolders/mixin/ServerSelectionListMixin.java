@@ -4,6 +4,7 @@ import io.github.obabasamich.tidyfolders.FolderStore;
 import io.github.obabasamich.tidyfolders.TidyFolders;
 import io.github.obabasamich.tidyfolders.api.EntryType;
 import io.github.obabasamich.tidyfolders.compatibility.Compatibility;
+import io.github.obabasamich.tidyfolders.gui.FolderColor;
 import io.github.obabasamich.tidyfolders.gui.FolderStyle;
 import io.github.obabasamich.tidyfolders.gui.AbstractMultiplayerEntry;
 import io.github.obabasamich.tidyfolders.gui.MultiplayerFolderEntry;
@@ -197,13 +198,18 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
                 }
                 case TidyFolders.LEGACY_NAMESPACE + ":folder" -> {
                     MultiplayerFolderEntry folderEntry = (MultiplayerFolderEntry) EntryType.get(Identifier.parse(type)).multiplayerEntry(screen, folder, nbtEntry.getStringOr("name", ""), TidyFolders.readCustomIcon(nbtEntry));
+                    folderEntry.setColor(nbtEntry.getIntOr("color", FolderColor.NONE));
                     if (nbtEntry.getBooleanOr("current", false)) {
                         tidyfolders_currentFolder = folderEntry;
                     }
                     tidyfolders_fromNbt(folderEntry, nbtEntry, serversSorted);
                     folder.getEntries().add(folderEntry);
                 }
-                default -> folder.getEntries().add(EntryType.get(Identifier.parse(type)).multiplayerEntry(screen, folder, nbtEntry.getStringOr("name", ""), TidyFolders.readCustomIcon(nbtEntry)));
+                default -> {
+                    AbstractMultiplayerEntry entry = EntryType.get(Identifier.parse(type)).multiplayerEntry(screen, folder, nbtEntry.getStringOr("name", ""), TidyFolders.readCustomIcon(nbtEntry));
+                    entry.setColor(nbtEntry.getIntOr("color", FolderColor.NONE));
+                    folder.getEntries().add(entry);
+                }
             }
         }
     }
@@ -236,6 +242,9 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
                 nbtEntry.putString("type", nonServerEntry.getType().id().toString());
                 nbtEntry.putString("name", nonServerEntry.getName());
                 TidyFolders.writeCustomIcon(nbtEntry, nonServerEntry.getCustomIconTexture());
+                if (nonServerEntry.getColor() != FolderColor.NONE) {
+                    nbtEntry.putInt("color", nonServerEntry.getColor());
+                }
                 nbtList.add(nbtEntry);
             }
         }

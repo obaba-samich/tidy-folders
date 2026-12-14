@@ -36,18 +36,20 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
     private final String folder;
     private final String name;
     private final @Nullable Identifier icon;
+    private final int color;
     // Every pack below the folder, selected or not
     private final List<PackSelectionModel.Entry> packs;
     private final int folders;
     private final Button moveInto;
 
-    public PackFolderEntry(TransferableSelectionList list, PackSelectionScreen screen, String folder, String name, @Nullable Identifier icon, List<PackSelectionModel.Entry> packs, int folders) {
+    public PackFolderEntry(TransferableSelectionList list, PackSelectionScreen screen, String folder, String name, @Nullable Identifier icon, int color, List<PackSelectionModel.Entry> packs, int folders) {
         list.super();
         this.list = list;
         this.screen = screen;
         this.folder = folder;
         this.name = name;
         this.icon = icon;
+        this.color = color;
         this.packs = List.copyOf(packs);
         this.folders = folders;
         this.moveInto = Button.builder(Component.nullToEmpty("+"), _ -> PackFolders.moveSelected(screen, folder))
@@ -59,6 +61,10 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
      */
     public String getFolder() {
         return folder;
+    }
+
+    public String getName() {
+        return name;
     }
 
     /**
@@ -81,13 +87,20 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
     public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
         int x = getContentX();
         int y = getContentY();
+        // Like the other screens: the count is what is directly inside, the tooltip adds everything below
+        long direct = packs.stream().filter(pack -> PackFolders.folderOf(pack).equals(folder)).count();
         List<Component> details = new ArrayList<>();
-        details.add(Component.translatable("tidyfolders:entry.packs", packs.size()));
+        if (direct > 0) {
+            details.add(Component.translatable("tidyfolders:entry.packs", direct));
+        }
         if (folders > 0) {
             details.add(Component.translatable("tidyfolders:entry.folders", folders));
         }
-        FolderStyle.text(graphics, name, FolderStyle.count(packs.size()), details, x, y, mouseX, mouseY);
-        FolderStyle.icon(graphics, icon, x, y, FolderStyle.ICON_SIZE);
+        if (packs.size() != direct) {
+            details.add(FolderStyle.total(packs.size()));
+        }
+        FolderStyle.text(graphics, name, FolderStyle.count((int) direct + folders), details, x, y, mouseX, mouseY);
+        FolderStyle.icon(graphics, icon, color, x, y, FolderStyle.ICON_SIZE);
         if (hovered || list.getSelected() == this && list.isFocused()) {
             if (Minecraft.getInstance().hasShiftDown() && !packs.isEmpty()) {
                 boolean overIcon = isOverIcon(mouseX - x, mouseY - y);

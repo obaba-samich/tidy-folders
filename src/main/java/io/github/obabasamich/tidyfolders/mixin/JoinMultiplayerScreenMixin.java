@@ -143,6 +143,12 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
                 () -> tidyfolders_canMoveSelectedBack(serverListWidget),
                 () -> tidyfolders_moveSelectedBack(serverListWidget),
                 () -> minecraft.gui.setScreen(new MultiplayerEditEntryScreen(this, this::tidyfolders_addEntry, type -> tidyfolders_newEntry = type.multiplayerEntry((JoinMultiplayerScreen) (Object) this, serverListWidget.tidyfolders_getCurrentFolder()))),
+                () -> serverListWidget.getSelected() instanceof AbstractMultiplayerEntry,
+                () -> {
+                    if (serverListWidget.getSelected() instanceof AbstractMultiplayerEntry entry) {
+                        minecraft.gui.setScreen(new MultiplayerEditEntryScreen(this, this::tidyfolders_editEntry, entry));
+                    }
+                },
                 () -> false), this::addRenderableWidget);
     }
 

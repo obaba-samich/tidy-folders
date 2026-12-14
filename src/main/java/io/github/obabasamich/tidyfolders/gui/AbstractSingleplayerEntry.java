@@ -34,6 +34,7 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
     protected String name;
     @NotNull
     private final FaviconTexture customIconTexture;
+    private int color = FolderColor.NONE;
 
     /**
      * Creates a new entry with the default name.
@@ -83,6 +84,16 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
     @Override
     public void setName(@NotNull String name) {
         this.name = name;
+    }
+
+    @Override
+    public int getColor() {
+        return color;
+    }
+
+    @Override
+    public void setColor(int color) {
+        this.color = color;
     }
 
     @Override

@@ -3,6 +3,7 @@ package io.github.obabasamich.tidyfolders.mixin;
 import io.github.obabasamich.tidyfolders.FolderStore;
 import io.github.obabasamich.tidyfolders.TidyFolders;
 import io.github.obabasamich.tidyfolders.api.EntryType;
+import io.github.obabasamich.tidyfolders.gui.FolderColor;
 import io.github.obabasamich.tidyfolders.gui.FolderStyle;
 import io.github.obabasamich.tidyfolders.gui.AbstractSingleplayerEntry;
 import io.github.obabasamich.tidyfolders.gui.SingleplayerFolderEntry;
@@ -230,13 +231,18 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
                 }
                 case TidyFolders.LEGACY_NAMESPACE + ":folder" -> {
                     SingleplayerFolderEntry folderEntry = (SingleplayerFolderEntry) EntryType.get(Identifier.parse(type)).singleplayerEntry((SelectWorldScreen) screen, folder, nbtEntry.getStringOr("name", ""), TidyFolders.readCustomIcon(nbtEntry));
+                    folderEntry.setColor(nbtEntry.getIntOr("color", FolderColor.NONE));
                     if (nbtEntry.getBooleanOr("current", false)) {
                         tidyfolders_currentFolder = folderEntry;
                     }
                     tidyfolders_fromNbt(folderEntry, nbtEntry, levels);
                     folder.getNonWorldEntries().add(folderEntry);
                 }
-                default -> folder.getNonWorldEntries().add(EntryType.get(Identifier.parse(type)).singleplayerEntry((SelectWorldScreen) screen, folder, nbtEntry.getStringOr("name", ""), TidyFolders.readCustomIcon(nbtEntry)));
+                default -> {
+                    AbstractSingleplayerEntry entry = EntryType.get(Identifier.parse(type)).singleplayerEntry((SelectWorldScreen) screen, folder, nbtEntry.getStringOr("name", ""), TidyFolders.readCustomIcon(nbtEntry));
+                    entry.setColor(nbtEntry.getIntOr("color", FolderColor.NONE));
+                    folder.getNonWorldEntries().add(entry);
+                }
             }
         }
     }
@@ -260,10 +266,13 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
         for (AbstractSingleplayerEntry oldNonWorldEntry : oldFolder.getNonWorldEntries()) {
             if (oldNonWorldEntry instanceof SingleplayerFolderEntry oldFolderEntry) {
                 SingleplayerFolderEntry newFolderEntry = (SingleplayerFolderEntry) oldFolderEntry.getType().singleplayerEntry((SelectWorldScreen) screen, newFolder, oldNonWorldEntry.getName(), TidyFolders.copyCustomIcon(oldNonWorldEntry.getCustomIconTexture()));
+                newFolderEntry.setColor(oldFolderEntry.getColor());
                 tidyfolders_fromFolder(newFolderEntry, oldFolderEntry, oldCurrentFolder);
                 newFolder.getNonWorldEntries().add(newFolderEntry);
             } else {
-                newFolder.getNonWorldEntries().add(oldNonWorldEntry.getType().singleplayerEntry((SelectWorldScreen) screen, newFolder, oldNonWorldEntry.getName(), TidyFolders.copyCustomIcon(oldNonWorldEntry.getCustomIconTexture())));
+                AbstractSingleplayerEntry newEntry = oldNonWorldEntry.getType().singleplayerEntry((SelectWorldScreen) screen, newFolder, oldNonWorldEntry.getName(), TidyFolders.copyCustomIcon(oldNonWorldEntry.getCustomIconTexture()));
+                newEntry.setColor(oldNonWorldEntry.getColor());
+                newFolder.getNonWorldEntries().add(newEntry);
             }
         }
         if (oldCurrentFolder == oldFolder) {
@@ -313,6 +322,9 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
             nbtEntry.putString("type", nonWorldEntry.getType().id().toString());
             nbtEntry.putString("name", nonWorldEntry.getName());
             TidyFolders.writeCustomIcon(nbtEntry, nonWorldEntry.getCustomIconTexture());
+            if (nonWorldEntry.getColor() != FolderColor.NONE) {
+                nbtEntry.putInt("color", nonWorldEntry.getColor());
+            }
             nbtList.add(nbtEntry);
         }
         for (WorldSelectionList.WorldListEntry worldEntry : folder.getWorldEntries()) {

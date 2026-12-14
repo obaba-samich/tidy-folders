@@ -21,7 +21,9 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
 import org.joml.Vector2d;
 
-import io.github.obabasamich.tidyfolders.gui.screen.FolderNameScreen;
+import io.github.obabasamich.tidyfolders.gui.screen.PackFolderEditScreen;
+import io.github.obabasamich.tidyfolders.pack.PackFolderMeta;
+import io.github.obabasamich.tidyfolders.gui.FolderColor;
 import io.github.obabasamich.tidyfolders.mixin.pack.PackSelectionScreenAccessor;
 import io.github.obabasamich.tidyfolders.pack.PackFolderEntry;
 import io.github.obabasamich.tidyfolders.pack.PackFolders;
@@ -286,7 +288,7 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
 
         // Make a new folder
         clickScreenButton(context, "+");
-        context.waitForScreen(FolderNameScreen.class);
+        context.waitForScreen(PackFolderEditScreen.class);
         context.clickScreenButton("gui.done");
         context.waitForScreen(PackSelectionScreen.class);
         context.waitTicks(2);
@@ -294,6 +296,38 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
             throw new AssertionError("The new folder was not created");
         }
         context.assertScreenshotEquals(TestScreenshotComparisonOptions.of("pack-screen-new-folder").save());
+
+        // Edit it with the toolbar's ✎: rename and give it a color, which goes into its folder.json
+        String newFolderName = Component.translatable("tidyfolders:entry.new", Component.translatable("tidyfolders:folder.folder")).getString();
+        context.runOnClient(client -> getAvailableList(client).setSelected(getPackFolder(client, newFolderName)));
+        context.waitTick();
+        clickScreenButton(context, "✎");
+        context.waitForScreen(PackFolderEditScreen.class);
+        context.runOnClient(client -> ((ScreenAccessor) client.gui.screen()).getRenderables().stream()
+                .filter(net.minecraft.client.gui.components.EditBox.class::isInstance).map(net.minecraft.client.gui.components.EditBox.class::cast)
+                .findFirst().orElseThrow().setValue("Colored"));
+        context.runOnClient(client -> findButton(client, Component.translatable("tidyfolders:color", FolderColor.name(FolderColor.NONE)).getString()).onClick(new MouseButtonEvent(0, 0, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
+        context.clickScreenButton("gui.done");
+        context.waitForScreen(PackSelectionScreen.class);
+        context.waitTicks(2);
+        if (!Files.isDirectory(packDir.resolve("Colored")) || PackFolderMeta.color(packDir.resolve("Colored")) == FolderColor.NONE) {
+            throw new AssertionError("The folder was not renamed or colored");
+        }
+        context.assertScreenshotEquals(TestScreenshotComparisonOptions.of("pack-screen-colored-folder").save());
+
+        // Delete it from the edit screen, after confirming
+        context.runOnClient(client -> getAvailableList(client).setSelected(getPackFolder(client, "Colored")));
+        context.waitTick();
+        clickScreenButton(context, "✎");
+        context.waitForScreen(PackFolderEditScreen.class);
+        context.clickScreenButton("tidyfolders:pack.deleteFolder");
+        context.waitForScreen(ConfirmScreen.class);
+        context.clickScreenButton("selectWorld.deleteButton");
+        context.waitForScreen(PackSelectionScreen.class);
+        context.waitTicks(2);
+        if (Files.exists(packDir.resolve("Colored"))) {
+            throw new AssertionError("The folder was not deleted");
+        }
         context.clickScreenButton("gui.done");
         context.clickScreenButton("gui.done");
         context.waitForScreen(TitleScreen.class);
@@ -373,6 +407,18 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         context.clickScreenButton("menu.singleplayer");
         context.waitTick();
         context.assertScreenshotEquals(TestScreenshotComparisonOptions.of("select-world-screen-root-custom-icon").save());
+        // A folder color is saved in organizable_worlds.dat and read back
+        context.runOnClient(client -> getListWidgetEntry(getListWidget(client), SingleplayerFolderEntry.class, 0).setColor(0x4878E8));
+        context.clickScreenButton("gui.cancel");
+        context.clickScreenButton("menu.singleplayer");
+        context.waitTick();
+        context.runOnClient(client -> {
+            SingleplayerFolderEntry folder = getListWidgetEntry(getListWidget(client), SingleplayerFolderEntry.class, 0);
+            if (folder.getColor() != 0x4878E8) {
+                throw new AssertionError("The folder color was not saved");
+            }
+            folder.setColor(FolderColor.NONE);
+        });
         // Delete the custom icon
         clickListWidgetEntry(context, SingleplayerFolderEntry.class, 33);
         context.clickScreenButton("selectWorld.edit");

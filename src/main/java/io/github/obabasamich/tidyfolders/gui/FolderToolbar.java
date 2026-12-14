@@ -7,6 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.WidgetSprites;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
@@ -16,7 +17,7 @@ import java.util.function.Consumer;
 
 /**
  * The folder buttons every screen gets, in the same places: back (←), move the selected entry out of the folder (←+),
- * new folder (+) and options. The screen says what they do through {@link Target}.
+ * new folder (+), edit folder (✎) and options. The screen says what they do through {@link Target}.
  */
 public final class FolderToolbar {
     /**
@@ -28,15 +29,18 @@ public final class FolderToolbar {
      * @param canMoveSelectedBack whether something is selected that can be moved to the parent folder
      * @param moveSelectedBack    moves the selected entry to the parent folder
      * @param newFolder           asks for a new folder in the open folder
+     * @param canEditSelected     whether a folder is selected
+     * @param editSelected        opens the edit screen of the selected folder: name, color and icon
      * @param isSearching         folders can't be changed while searching, the list then shows every folder at once
      */
-    public record Target(BooleanSupplier openParent, Runnable closeScreen, BooleanSupplier isRoot, BooleanSupplier canMoveSelectedBack, Runnable moveSelectedBack, Runnable newFolder, BooleanSupplier isSearching) {
+    public record Target(BooleanSupplier openParent, Runnable closeScreen, BooleanSupplier isRoot, BooleanSupplier canMoveSelectedBack, Runnable moveSelectedBack, Runnable newFolder, BooleanSupplier canEditSelected, Runnable editSelected, BooleanSupplier isSearching) {
     }
 
     private final Target target;
     private final Button back;
     private final Button moveBack;
     private final Button newFolder;
+    private final Button edit;
     private final Button options;
 
     public FolderToolbar(Screen screen, Target target, Consumer<AbstractWidget> add) {
@@ -52,6 +56,11 @@ public final class FolderToolbar {
             }
         }).size(20, 20).tooltip(TidyFolders.MOVE_ENTRY_BACK_TOOLTIP).build();
         newFolder = Button.builder(Component.nullToEmpty("+"), _ -> target.newFolder().run()).size(20, 20).build();
+        edit = Button.builder(Component.nullToEmpty("✎"), _ -> {
+            if (target.canEditSelected().getAsBoolean()) {
+                target.editSelected().run();
+            }
+        }).size(20, 20).tooltip(Tooltip.create(Component.translatable("tidyfolders:folder.edit"))).build();
         options = SpriteIconButton.builder(Component.translatable("tidyfolders:options.optionsButton"), _ -> Minecraft.getInstance().gui.setScreen(new TidyFoldersOptionsScreen(screen)), true)
                 .size(20, 20)
                 .sprite(new WidgetSprites(TidyFolders.OPTIONS_BUTTON_ENABLED, TidyFolders.OPTIONS_BUTTON_DISABLED, TidyFolders.OPTIONS_BUTTON_FOCUSED), 20, 20)
@@ -59,6 +68,7 @@ public final class FolderToolbar {
         add.accept(back);
         add.accept(moveBack);
         add.accept(newFolder);
+        add.accept(edit);
         add.accept(options);
         reposition();
     }
@@ -71,6 +81,8 @@ public final class FolderToolbar {
         back.setPosition(o.backButtonX.get(), o.backButtonY.get());
         moveBack.setPosition(o.moveEntryBackButtonX.get(), o.moveEntryBackButtonY.get());
         newFolder.setPosition(o.getValue(o.newFolderButtonX), o.newFolderButtonY.get());
+        // The edit button sits left of the new folder button, wherever that one is moved
+        edit.setPosition(o.getValue(o.newFolderButtonX) - 28, o.newFolderButtonY.get());
         options.setPosition(o.getValue(o.optionsButtonX), o.optionsButtonY.get());
     }
 
@@ -89,5 +101,6 @@ public final class FolderToolbar {
         back.active = notSearching;
         moveBack.active = notSearching && !target.isRoot().getAsBoolean() && target.canMoveSelectedBack().getAsBoolean();
         newFolder.active = notSearching;
+        edit.active = notSearching && target.canEditSelected().getAsBoolean();
     }
 }

@@ -20,6 +20,7 @@ replaces both, and Fabric refuses to start with them together.
 | `←` (top left) | Up one folder, or leave the screen in the root folder. Escape does the same. |
 | `←+` | Move the selected entry out to the parent folder. |
 | `+` (top right) | New folder in the open folder. |
+| `✎` | Edit the selected folder: name, color and icon. Pack folders can also be deleted here. |
 | Options icon | Button positions and the other options. |
 | `+` on a folder row | Move the selected entry into that folder. |
 | Arrow on the right half of a folder icon, double-click, Enter | Open the folder. |
@@ -31,13 +32,21 @@ it. A resource pack folder that holds enabled packs stays put, for the same reas
 Resource packs also keep Organize's shift-click on a folder icon to enable or disable every pack inside it. Enabled packs
 are not moved, because moving a pack changes its id and the game would turn it off.
 
+## Folder rows
+
+Every folder shows how many things are directly inside it (packs, worlds or servers, and folders), with the details and
+the total including nested folders in the tooltip. A folder can get a color, which tints the folder icon, or its own icon.
+
 ## Your data
 
+- World and server folder colors are stored as an extra `color` value in the same files, which Folders! ignores.
 - World and server folders are stored in `organizable_worlds.dat` and `organizable_servers.dat` in the game folder, the
   same files and format as Folders!, so existing folders show up as they were. The previous version is kept as
   `.dat_old`.
 - Resource pack folders are real folders in `resourcepacks/`, like Organize. Folder icons from `icon.png` or
-  `folder.json` keep working. Moving a pack (with the buttons or by dragging) moves the real file and never replaces a file that is already there.
+  `folder.json` keep working. Colors and icons picked in the game are written to the folder's `folder.json`, keeping
+  anything else in it; a picked icon is copied into the folder as `folder-icon.png` without replacing any file.
+  Deleting a pack folder moves what is inside to the folder above first, and does nothing if a name would clash. Moving a pack (with the buttons or by dragging) moves the real file and never replaces a file that is already there.
 - Button positions are read from Folders!' `config/organizableplayscreens.json` the first time and saved to
   `config/tidyfolders.json`.
 

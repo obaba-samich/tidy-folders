@@ -60,12 +60,31 @@ public interface AbstractFolderEntry<T extends ObjectSelectionList<E>, E extends
         if (folders > 0) {
             details.add(Component.translatable("tidyfolders:entry.folders", folders));
         }
+        int total = countAll();
+        if (total != entries.size()) {
+            details.add(FolderStyle.total(total));
+        }
         FolderStyle.text(context, name, FolderStyle.count(entries.size()), details, x, y, mouseX, mouseY);
-        FolderStyle.icon(context, getCustomIcon().orElse(null), x, y, FolderStyle.ICON_SIZE);
+        FolderStyle.icon(context, getCustomIcon().orElse(null), getColor(), x, y, FolderStyle.ICON_SIZE);
         renderEntry(context, index, y, x, mouseX, mouseY, hovered, listSize, true);
         Button buttonMoveInto = getButtonMoveInto();
         TidyFoldersOptions options = TidyFolders.getInstance().options;
         buttonMoveInto.setPosition(options.getValue(options.moveEntryIntoButtonX), y + options.moveEntryIntoButtonY.get());
         buttonMoveInto.extractRenderState(context, mouseX, mouseY, tickDelta);
+    }
+
+    /**
+     * Counts the worlds or servers in this folder and every folder inside it.
+     */
+    default int countAll() {
+        int count = 0;
+        for (E entry : getEntries()) {
+            if (entry instanceof AbstractFolderEntry<?, ?> folder) {
+                count += folder.countAll();
+            } else if (!(entry instanceof AbstractEntry<?, ?>)) {
+                count++;
+            }
+        }
+        return count;
     }
 }

@@ -14,7 +14,7 @@ import net.minecraft.client.input.MouseButtonEvent;
 import com.mojang.blaze3d.platform.InputConstants;
 import io.github.obabasamich.tidyfolders.pack.PackFolderEntry;
 
-import io.github.obabasamich.tidyfolders.gui.screen.FolderNameScreen;
+import io.github.obabasamich.tidyfolders.gui.screen.PackFolderEditScreen;
 import io.github.obabasamich.tidyfolders.pack.PackFolderScreen;
 import io.github.obabasamich.tidyfolders.pack.PackFolders;
 import net.minecraft.client.gui.components.EditBox;
@@ -126,12 +126,22 @@ public abstract class PackSelectionScreenMixin extends Screen implements PackFol
                 () -> this.tidyfolders$folder.isEmpty(),
                 () -> PackFolders.selectedFile(screen) != null,
                 () -> PackFolders.moveSelected(screen, PackFolders.parent(this.tidyfolders$folder)),
-                () -> this.minecraft.gui.setScreen(new FolderNameScreen(this, name -> {
-                    PackFolders.createFolder(this.packDir.resolve(this.tidyfolders$folder), name);
-                    ((PackSelectionScreenAccessor) screen).tidyfolders$reload();
-                })),
+                () -> this.minecraft.gui.setScreen(PackFolderEditScreen.create(screen, this.tidyfolders$folder)),
+                () -> this.tidyfolders$selectedFolder() != null,
+                () -> {
+                    PackFolderEntry selected = this.tidyfolders$selectedFolder();
+                    if (selected != null) {
+                        this.minecraft.gui.setScreen(PackFolderEditScreen.edit(screen, selected.getFolder()));
+                    }
+                },
                 () -> this.search != null && !this.search.getValue().isBlank()), this::addRenderableWidget);
         this.tidyfolders$updateFolderWidgets();
+    }
+
+    @Unique
+    private @Nullable PackFolderEntry tidyfolders$selectedFolder() {
+        TransferableSelectionList available = ((PackSelectionScreenAccessor) this).tidyfolders$getAvailablePackList();
+        return available != null && available.getSelected() instanceof PackFolderEntry folder ? folder : null;
     }
 
     @Inject(method = "repositionElements", at = @At("RETURN"))

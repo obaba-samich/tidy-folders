@@ -120,6 +120,12 @@ public abstract class SelectWorldScreenMixin extends Screen {
                 () -> list.getSelected() != null,
                 () -> tidyfolders_moveSelectedBack(),
                 () -> minecraft.gui.setScreen(new SingleplayerEditEntryScreen(this, this::tidyfolders_addEntry, type -> tidyfolders_newEntry = type.singleplayerEntry((SelectWorldScreen) (Object) this, list.tidyfolders_getCurrentFolder()))),
+                () -> list.getSelected() instanceof AbstractSingleplayerEntry,
+                () -> {
+                    if (list.getSelected() instanceof AbstractSingleplayerEntry entry) {
+                        minecraft.gui.setScreen(new SingleplayerEditEntryScreen(this, this::tidyfolders_editEntry, entry));
+                    }
+                },
                 () -> !searchBox.getValue().isEmpty()), this::addRenderableWidget);
     }
 

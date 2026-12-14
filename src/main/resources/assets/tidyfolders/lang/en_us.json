@@ -41,5 +41,22 @@
     "tidyfolders:entry.packs": "%s packs",
     "tidyfolders:pack.selectAll": "Shift+click to select all packs",
     "tidyfolders:pack.deselectAll": "Shift+click to deselect all packs",
-    "tidyfolders:pack.moveFailed": "Couldn't move the pack, something with that name is already there"
+    "tidyfolders:pack.moveFailed": "Couldn't move the pack, something with that name is already there",
+    "tidyfolders:folder.total": "%s in total, with the folders inside",
+    "tidyfolders:folder.edit": "Edit the selected folder: name, color and icon",
+    "tidyfolders:color": "Color: %s",
+    "tidyfolders:color.none": "None",
+    "tidyfolders:color.red": "Red",
+    "tidyfolders:color.orange": "Orange",
+    "tidyfolders:color.yellow": "Yellow",
+    "tidyfolders:color.lime": "Lime",
+    "tidyfolders:color.green": "Green",
+    "tidyfolders:color.cyan": "Cyan",
+    "tidyfolders:color.blue": "Blue",
+    "tidyfolders:color.purple": "Purple",
+    "tidyfolders:color.pink": "Pink",
+    "tidyfolders:color.gray": "Gray",
+    "tidyfolders:pack.deleteFolder": "Delete Folder",
+    "tidyfolders:pack.deleteFolderWarning": "'%s' will be deleted.\nThe packs and folders inside are moved to the folder above, its icon and folder.json are deleted.",
+    "tidyfolders:pack.folderFailed": "Couldn't change the folder: a name is taken, it holds enabled packs, or the files couldn't be written"
 }
