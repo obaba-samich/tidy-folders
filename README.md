@@ -39,6 +39,12 @@ The search box looks through every folder, not only the open one. It finds world
 screens. Opening a found folder clears the search and shows that folder. Found folders can only be opened: moving,
 editing and deleting happen inside the open folder, so they wait until the search is cleared.
 
+## Remember the last folder
+
+Each screen opens in the folder that was open last time. Worlds and servers keep this in their `.dat` files as Folders!
+did; the resource pack folder is kept in `config/tidyfolders.json` and skipped if the folder is gone. The
+"Remember Last Folder" button in the options turns it off for all three screens.
+
 ## Folder rows
 
 Every folder shows how many things are directly inside it (packs, worlds or servers, and folders), with the details and

@@ -16,6 +16,8 @@ import io.github.obabasamich.tidyfolders.pack.PackFolderEntry;
 
 import io.github.obabasamich.tidyfolders.gui.screen.PackFolderEditScreen;
 import io.github.obabasamich.tidyfolders.pack.PackFolderScreen;
+import io.github.obabasamich.tidyfolders.TidyFolders;
+import io.github.obabasamich.tidyfolders.option.TidyFoldersOptions;
 import io.github.obabasamich.tidyfolders.pack.PackFolders;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
@@ -80,6 +82,9 @@ public abstract class PackSelectionScreenMixin extends Screen implements PackFol
     @Override
     public void tidyfolders$setFolder(String folder) {
         this.tidyfolders$folder = folder;
+        if (PackFolders.isResourcePackDirectory(this.packDir)) {
+            TidyFolders.getInstance().options.lastPackFolder = folder;
+        }
     }
 
     @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/packs/PackSelectionScreen;packDir:Ljava/nio/file/Path;", opcode = Opcodes.GETFIELD))
@@ -113,6 +118,9 @@ public abstract class PackSelectionScreenMixin extends Screen implements PackFol
         if (!PackFolders.isResourcePackDirectory(this.packDir)) {
             return;
         }
+        if (this.tidyfolders$toolbar == null) {
+            tidyfolders$openLastFolder();
+        }
         PackSelectionScreen screen = (PackSelectionScreen) (Object) this;
         this.tidyfolders$toolbar = new FolderToolbar(this, new FolderToolbar.Target(
                 () -> {
@@ -136,6 +144,30 @@ public abstract class PackSelectionScreenMixin extends Screen implements PackFol
                 },
                 () -> this.search != null && !this.search.getValue().isBlank()), this::addRenderableWidget);
         this.tidyfolders$updateFolderWidgets();
+    }
+
+    /**
+     * Opens the folder that was open last time, if it is still there. Only on the first init, not when resized.
+     */
+    @Unique
+    private void tidyfolders$openLastFolder() {
+        TidyFoldersOptions options = TidyFolders.getInstance().options;
+        String last = options.lastPackFolder;
+        if (!options.rememberFolder.get() || last.isEmpty()) {
+            return;
+        }
+        if (PackFolders.isSafeFolder(this.packDir, last)) {
+            PackFolders.open((PackSelectionScreen) (Object) this, last);
+        } else {
+            options.lastPackFolder = "";
+        }
+    }
+
+    @Inject(method = "onClose", at = @At("HEAD"))
+    private void tidyfolders$saveLastFolder(CallbackInfo ci) {
+        if (PackFolders.isResourcePackDirectory(this.packDir)) {
+            TidyFolders.getInstance().options.save();
+        }
     }
 
     @Unique

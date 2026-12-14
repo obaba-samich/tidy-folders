@@ -59,5 +59,7 @@
     "tidyfolders:pack.deleteFolder": "Delete Folder",
     "tidyfolders:pack.deleteFolderWarning": "'%s' will be deleted.\nThe packs and folders inside are moved to the folder above, its icon and folder.json are deleted.",
     "tidyfolders:pack.folderFailed": "Couldn't change the folder: a name is taken, it holds enabled packs, or the files couldn't be written",
-    "tidyfolders:server.search": "Search for servers and folders"
+    "tidyfolders:server.search": "Search for servers and folders",
+    "tidyfolders:options.rememberFolder": "Remember Last Folder",
+    "tidyfolders:options.rememberFolder.tooltip": "Open the world, server and resource pack screens in the folder that was open last time. Off: they open at the top."
 }

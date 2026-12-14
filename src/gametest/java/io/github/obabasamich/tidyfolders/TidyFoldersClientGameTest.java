@@ -28,6 +28,7 @@ import io.github.obabasamich.tidyfolders.pack.PackFolderMeta;
 import io.github.obabasamich.tidyfolders.gui.FolderColor;
 import io.github.obabasamich.tidyfolders.mixin.pack.PackSelectionScreenAccessor;
 import io.github.obabasamich.tidyfolders.pack.PackFolderEntry;
+import io.github.obabasamich.tidyfolders.TidyFolders;
 import io.github.obabasamich.tidyfolders.pack.PackFolders;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
@@ -384,9 +385,32 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         if (Files.exists(packDir.resolve("Colored"))) {
             throw new AssertionError("The folder was not deleted");
         }
+
+        // The pack screen opens in the folder that was open last, unless that is turned off in the options
+        context.runOnClient(client -> PackFolders.open((PackSelectionScreen) client.gui.screen(), "Faithful"));
+        context.waitTicks(2);
+        context.clickScreenButton("gui.done");
+        context.clickScreenButton("options.resourcepack");
+        context.waitForScreen(PackSelectionScreen.class);
+        context.waitTicks(2);
+        assertPackFolder(context, "Faithful");
+        context.clickScreenButton("gui.done");
+        context.runOnClient(_ -> TidyFolders.getInstance().options.rememberFolder.set(false));
+        context.clickScreenButton("options.resourcepack");
+        context.waitForScreen(PackSelectionScreen.class);
+        context.waitTicks(2);
+        assertPackFolder(context, "");
+        context.runOnClient(_ -> TidyFolders.getInstance().options.rememberFolder.set(true));
         context.clickScreenButton("gui.done");
         context.clickScreenButton("gui.done");
         context.waitForScreen(TitleScreen.class);
+    }
+
+    private static void assertPackFolder(ClientGameTestContext context, String folder) {
+        String open = context.computeOnClient(client -> ((PackFolderScreen) client.gui.screen()).tidyfolders$getFolder());
+        if (!open.equals(folder)) {
+            throw new AssertionError("The pack screen opened in '" + open + "', expected '" + folder + "'");
+        }
     }
 
     /**

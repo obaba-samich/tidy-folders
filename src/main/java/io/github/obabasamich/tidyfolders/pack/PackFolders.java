@@ -423,6 +423,17 @@ public final class PackFolders {
     }
 
     /**
+     * Whether a saved folder path still points to a folder inside the pack directory, with no way out of it.
+     */
+    public static boolean isSafeFolder(Path packDir, String folder) {
+        if (folder.isEmpty() || folder.startsWith("/") || segments(folder).stream().anyMatch(name -> !isValidName(name))) {
+            return false;
+        }
+        Path dir = packDir.resolve(folder).normalize();
+        return dir.startsWith(packDir.normalize()) && isFolder(dir);
+    }
+
+    /**
      * Folder names can't be empty, contain path separators or be . and ..
      */
     public static boolean isValidName(String name) {

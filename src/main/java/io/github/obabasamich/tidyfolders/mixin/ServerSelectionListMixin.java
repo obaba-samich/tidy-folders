@@ -208,7 +208,7 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
                 case TidyFolders.LEGACY_NAMESPACE + ":folder" -> {
                     MultiplayerFolderEntry folderEntry = (MultiplayerFolderEntry) EntryType.get(Identifier.parse(type)).multiplayerEntry(screen, folder, nbtEntry.getStringOr("name", ""), TidyFolders.readCustomIcon(nbtEntry));
                     folderEntry.setColor(nbtEntry.getIntOr("color", FolderColor.NONE));
-                    if (nbtEntry.getBooleanOr("current", false)) {
+                    if (nbtEntry.getBooleanOr("current", false) && TidyFolders.getInstance().options.rememberFolder.get()) {
                         tidyfolders_currentFolder = folderEntry;
                     }
                     tidyfolders_fromNbt(folderEntry, nbtEntry, serversSorted);

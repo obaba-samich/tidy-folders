@@ -34,7 +34,7 @@ import java.util.function.ToIntFunction;
 import java.util.function.UnaryOperator;
 
 /**
- * Holds all options for Organizable Play Screens.
+ * Holds all options for Tidy Folders.
  * The options are serialized and deserialized with Codec and Gson and saved in {@code /config/tidyfolders.json}. On first start they are read from the Folders! file {@code /config/organizableplayscreens.json} if that exists.
  */
 public class TidyFoldersOptions {
@@ -58,7 +58,17 @@ public class TidyFoldersOptions {
     public final OptionInstance<Integer> optionsButtonY = new OptionInstance<>(KEYS[3] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.TOP, buttonType), 8, _ -> updateResetButton(3));
     public final OptionInstance<Integer> moveEntryIntoButtonX = new OptionInstance<>(KEYS[4] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.RIGHT_LIST_WIDGET.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.RIGHT_LIST_WIDGET, buttonType), -30, _ -> updateResetButton(4));
     public final OptionInstance<Integer> moveEntryIntoButtonY = new OptionInstance<>(KEYS[4] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(0, 12, buttonType), 6, _ -> updateResetButton(4));
-    public final List<List<Pair<String, OptionInstance<?>>>> optionsArray = List.of(List.of(Pair.of("backButton_x", backButtonX), Pair.of("backButton_y", backButtonY)), List.of(Pair.of("moveEntryBackButton_x", moveEntryBackButtonX), Pair.of("moveEntryBackButton_y", moveEntryBackButtonY)), List.of(Pair.of("newFolderButton_x", newFolderButtonX), Pair.of("newFolderButton_y", newFolderButtonY)), List.of(Pair.of("optionsButton_x", optionsButtonX), Pair.of("optionsButton_y", optionsButtonY)), List.of(Pair.of("moveEntryIntoButton_x", moveEntryIntoButtonX), Pair.of("moveEntryIntoButton_y", moveEntryIntoButtonY)), List.of(Pair.of("buttonType", buttonType)));
+    /**
+     * Opens each screen in the folder that was open last time. Off: every screen opens at the top.
+     */
+    public final OptionInstance<Boolean> rememberFolder = OptionInstance.createBoolean("tidyfolders:options.rememberFolder", OptionInstance.cachedConstantTooltip(Component.translatable("tidyfolders:options.rememberFolder.tooltip")), true);
+    /**
+     * The resource pack folder that was open last, relative to resourcepacks/. World and server folders keep theirs in
+     * their .dat files.
+     */
+    public String lastPackFolder = "";
+    // The first five rows are the button positions shown on the button options screen, the rest are other options
+    public final List<List<Pair<String, OptionInstance<?>>>> optionsArray = List.of(List.of(Pair.of("backButton_x", backButtonX), Pair.of("backButton_y", backButtonY)), List.of(Pair.of("moveEntryBackButton_x", moveEntryBackButtonX), Pair.of("moveEntryBackButton_y", moveEntryBackButtonY)), List.of(Pair.of("newFolderButton_x", newFolderButtonX), Pair.of("newFolderButton_y", newFolderButtonY)), List.of(Pair.of("optionsButton_x", optionsButtonX), Pair.of("optionsButton_y", optionsButtonY)), List.of(Pair.of("moveEntryIntoButton_x", moveEntryIntoButtonX), Pair.of("moveEntryIntoButton_y", moveEntryIntoButtonY)), List.of(Pair.of("buttonType", buttonType)), List.of(Pair.of("rememberFolder", rememberFolder)));
 
     public TidyFoldersOptions() {
         load();
@@ -143,8 +153,13 @@ public class TidyFoldersOptions {
         }
         for (List<Pair<String, OptionInstance<?>>> optionRow : optionsArray) {
             for (Pair<String, OptionInstance<?>> namedOption : optionRow) {
-                parseOption(optionsJson, namedOption.key(), namedOption.value());
+                if (optionsJson.has(namedOption.key())) {
+                    parseOption(optionsJson, namedOption.key(), namedOption.value());
+                }
             }
+        }
+        if (optionsJson.get("lastPackFolder") instanceof JsonElement folder && folder.isJsonPrimitive()) {
+            lastPackFolder = folder.getAsString();
         }
     }
 
@@ -162,7 +177,7 @@ public class TidyFoldersOptions {
     }
 
     /**
-     * Saves options to {@code /config/organizable-play-screens.json} with Gson.
+     * Saves options to {@code /config/tidyfolders.json} with Gson.
      */
     public void save() {
         JsonObject optionsJson = new JsonObject();
@@ -171,6 +186,7 @@ public class TidyFoldersOptions {
                 saveOption(optionsJson, namedOption.key(), namedOption.value());
             }
         }
+        optionsJson.addProperty("lastPackFolder", lastPackFolder);
         Path tempFile;
         try {
             tempFile = Files.createTempFile(optionsFile.getParent(), TidyFolders.MOD_ID, ".json");
