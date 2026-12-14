@@ -31,3 +31,7 @@ bin/
 # fabric
 
 run/
+
+# Stonecutter version projects and their run folders
+versions/
+run/
