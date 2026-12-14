@@ -1,0 +1,44 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/obaba-samich/tidy-folders/issues"
+
+[[mods]]
+modId = "tidyfolders"
+version = "${version}"
+displayName = "Tidy Folders"
+displayURL = "https://github.com/obaba-samich/tidy-folders"
+iconFile = "assets/tidyfolders/icon.png"
+authors = "obabasamich"
+credits = "Kevinthegreat (Folders! / Organizable Play Screens: worlds and servers), Creeperkatze (Organize: resource pack folders)"
+description = "Folders for your worlds, servers and resource packs, with one look and the same controls on all three screens. A merge of Folders! by Kevinthegreat and Organize by Creeperkatze."
+
+[[mixins]]
+config = "tidyfolders.mixins.json"
+
+[[accessTransformers]]
+file = "META-INF/accesstransformer.cfg"
+
+[[dependencies.tidyfolders]]
+modId = "neoforge"
+type = "required"
+versionRange = "[${neoforge},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.tidyfolders]]
+modId = "minecraft"
+type = "required"
+versionRange = "[${minecraft}]"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.tidyfolders]]
+modId = "organizableplayscreens"
+type = "incompatible"
+reason = "Tidy Folders replaces Folders!"
+
+[[dependencies.tidyfolders]]
+modId = "organize"
+type = "incompatible"
+reason = "Tidy Folders replaces Organize"

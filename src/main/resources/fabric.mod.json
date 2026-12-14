@@ -22,9 +22,6 @@
 
   "environment": "client",
   "entrypoints": {
-    "main": [
-      "io.github.obabasamich.tidyfolders.TidyFolders"
-    ],
     "modmenu": [
       "io.github.obabasamich.tidyfolders.compatibility.ModMenuCompat"
     ]

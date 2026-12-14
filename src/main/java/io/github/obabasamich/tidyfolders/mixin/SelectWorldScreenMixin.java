@@ -99,7 +99,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
      * @see #tidyfolders_pathWidget pathWidget
      */
     @Inject(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/LinearLayout;addChild(Lnet/minecraft/client/gui/layouts/LayoutElement;)Lnet/minecraft/client/gui/layouts/LayoutElement;", ordinal = 0))
-    private void tidyfolders_modifyHeader(CallbackInfo ci, @Local(name = "header") LinearLayout header) {
+    private void tidyfolders_modifyHeader(CallbackInfo ci, @Local(ordinal = 0) LinearLayout header) {
         if (tidyfolders_pathWidget == null) tidyfolders_pathWidget = new StringWidget(Component.empty(), font);
         header.addChild(tidyfolders_pathWidget);
     }

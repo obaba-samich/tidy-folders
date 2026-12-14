@@ -1,0 +1,29 @@
+modLoader = "javafml"
+loaderVersion = "[${forge_major},)"
+license = "GPL-3.0-only"
+issueTrackerURL = "https://github.com/obaba-samich/tidy-folders/issues"
+clientSideOnly = true
+
+[[mods]]
+modId = "tidyfolders"
+version = "${version}"
+displayName = "Tidy Folders"
+displayURL = "https://github.com/obaba-samich/tidy-folders"
+logoFile = "assets/tidyfolders/icon.png"
+authors = "obabasamich"
+credits = "Kevinthegreat (Folders! / Organizable Play Screens: worlds and servers), Creeperkatze (Organize: resource pack folders)"
+description = "Folders for your worlds, servers and resource packs, with one look and the same controls on all three screens. A merge of Folders! by Kevinthegreat and Organize by Creeperkatze."
+
+[[dependencies.tidyfolders]]
+modId = "forge"
+mandatory = true
+versionRange = "[${forge_major},)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies.tidyfolders]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[${minecraft}]"
+ordering = "NONE"
+side = "CLIENT"

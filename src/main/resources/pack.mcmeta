@@ -1,0 +1,9 @@
+{
+  "pack": {
+    "description": "Tidy Folders resources",
+    "pack_format": 34,
+    "supported_formats": [0, 999],
+    "min_format": 0,
+    "max_format": 999
+  }
+}

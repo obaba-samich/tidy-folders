@@ -1,0 +1,69 @@
+import java.util.Properties
+
+plugins {
+    id("net.neoforged.moddev")
+}
+
+val minecraft = name.substringBeforeLast('-')
+val deps = Properties().apply { rootProject.file("gradle/mc/$minecraft.properties").reader().use(::load) }
+fun dep(key: String): String = deps.getProperty(key) ?: error("gradle/mc/$minecraft.properties has no $key")
+fun prop(key: String): String = rootProject.property(key).toString()
+val javaVersion = dep("java").toInt()
+val releaseVersion = "${prop("mod_version")}+$minecraft"
+
+version = "$releaseVersion-neoforge"
+group = prop("maven_group")
+base.archivesName = prop("archives_base_name")
+
+neoForge {
+    version = dep("neoforge")
+    accessTransformers.from(rootProject.file("src/main/resources/META-INF/accesstransformer.cfg"))
+    mods {
+        register("tidyfolders") {
+            sourceSet(sourceSets["main"])
+        }
+    }
+    runs {
+        register("client") {
+            client()
+            gameDirectory = rootProject.layout.projectDirectory.dir("run/$minecraft-neoforge")
+            if (project.hasProperty("tidyfolders.selftest")) {
+                systemProperty("tidyfolders.selftest", "true")
+            }
+        }
+    }
+}
+
+// ModDevGradle also reads the access transformer from the generated sources, so they must be generated first
+tasks.named("createMinecraftArtifacts") { dependsOn("stonecutterGenerate") }
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+    withSourcesJar()
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+    options.release = javaVersion
+}
+
+// The game test and unit tests run on Fabric; NeoForge is covered by the self-test
+sourceSets["test"].java.setSrcDirs(emptyList<File>())
+sourceSets["test"].resources.setSrcDirs(emptyList<File>())
+
+tasks.named<ProcessResources>("processResources") {
+    val properties = mapOf(
+        "version" to releaseVersion,
+        "minecraft" to minecraft,
+        // Any NeoForge build for this Minecraft version; betas sort below releases, so a beta stays the floor
+        "neoforge" to dep("neoforge").let { if ('-' in it) it else it.substringBeforeLast('.') },
+    )
+    inputs.properties(properties)
+    exclude("fabric.mod.json", "*.accesswidener", "META-INF/mods.toml", "pack.mcmeta")
+    filesMatching("META-INF/neoforge.mods.toml") { expand(properties) }
+}
+
+tasks.named<Jar>("jar") {
+    from(rootProject.file("LICENSE")) { rename { "LICENSE_tidyfolders" } }
+    from(rootProject.file("licenses")) { into("licenses") }
+}

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Gui.class)
 public abstract class GuiMixin {
     @WrapOperation(method = "setScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;removed()V"))
-    private void tidyfolders_passNewScreenToRemoved(Screen screen, Operation<Void> original, @Local(argsOnly = true, name = "screen") Screen newScreen) {
+    private void tidyfolders_passNewScreenToRemoved(Screen screen, Operation<Void> original, @Local(argsOnly = true) Screen newScreen) {
         ScopedValue.where(TidyFolders.REMOVED_NEW_SCREEN, newScreen).run(() -> original.call(screen));
     }
 }

@@ -11,7 +11,7 @@ import io.github.obabasamich.tidyfolders.mixin.accessor.SelectWorldScreenAccesso
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.JsonOps;
 import it.unimi.dsi.fastutil.Pair;
-import net.fabricmc.loader.api.FabricLoader;
+import io.github.obabasamich.tidyfolders.Platform;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
@@ -42,7 +42,7 @@ public class TidyFoldersOptions {
     public static final Component X = Component.translatable("tidyfolders:options.x");
     public static final Component Y = Component.translatable("tidyfolders:options.y");
     public static final String[] KEYS = new String[]{"tidyfolders:options.backButton", "tidyfolders:options.moveEntryBackButton", "tidyfolders:options.newFolderButton", "tidyfolders:options.optionsButton", "tidyfolders:options.moveEntryIntoButton"};
-    private final Path optionsFile = FabricLoader.getInstance().getConfigDir().resolve(TidyFolders.MOD_ID + ".json");
+    private final Path optionsFile = Platform.configDir().resolve(TidyFolders.MOD_ID + ".json");
     public final OptionInstance<Boolean> buttonType = new OptionInstance<>("tidyfolders:options.buttonType", OptionInstance.noTooltip(), (_, value) -> Component.translatable(value ? "tidyfolders:options.textField" : "tidyfolders:options.slider"), OptionInstance.BOOLEAN_VALUES, false, _ -> {
         if (Minecraft.getInstance().gui.screen() instanceof TidyFoldersButtonOptionsScreen organizablePlayScreensButtonOptionsScreen) {
             Minecraft.getInstance().gui.setScreen(new TidyFoldersButtonOptionsScreen(organizablePlayScreensButtonOptionsScreen.getParent()));
@@ -136,7 +136,7 @@ public class TidyFoldersOptions {
     public void load() {
         Path file = optionsFile;
         if (!Files.isRegularFile(file)) {
-            file = FabricLoader.getInstance().getConfigDir().resolve(TidyFolders.LEGACY_NAMESPACE + ".json");
+            file = Platform.configDir().resolve(TidyFolders.LEGACY_NAMESPACE + ".json");
             if (!Files.isRegularFile(file)) {
                 return;
             }

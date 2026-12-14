@@ -6,7 +6,6 @@ import io.github.obabasamich.tidyfolders.mixin.accessor.FaviconTextureAccessor;
 import io.github.obabasamich.tidyfolders.mixin.accessor.NativeImageInvoker;
 import io.github.obabasamich.tidyfolders.option.TidyFoldersOptions;
 import com.mojang.blaze3d.platform.NativeImage;
-import net.fabricmc.api.ModInitializer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.Tooltip;
@@ -28,7 +27,7 @@ import java.nio.channels.WritableByteChannel;
 import java.util.Comparator;
 import java.util.List;
 
-public class TidyFolders implements ModInitializer {
+public class TidyFolders {
     public static final String MOD_ID = "tidyfolders";
     /** Namespace of the entry types stored in organizable_worlds.dat and organizable_servers.dat by Folders!, kept so old data still loads. */
     public static final String LEGACY_NAMESPACE = "organizableplayscreens";
@@ -43,18 +42,19 @@ public class TidyFolders implements ModInitializer {
     private static TidyFolders instance;
     public final TidyFoldersOptions options;
 
-    public TidyFolders() {
-        instance = this;
+    private TidyFolders() {
         options = new TidyFoldersOptions();
     }
 
-    public static TidyFolders getInstance() {
+    /**
+     * Made on first use, so no loader has to start the mod: everything it does starts from a vanilla screen.
+     */
+    public static synchronized TidyFolders getInstance() {
+        if (instance == null) {
+            instance = new TidyFolders();
+            LOGGER.info(MOD_NAME + " initialized.");
+        }
         return instance;
-    }
-
-    @Override
-    public void onInitialize() {
-        LOGGER.info(MOD_NAME + " initialized.");
     }
 
     /**

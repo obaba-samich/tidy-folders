@@ -147,10 +147,15 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
     }
 
     /**
-     * Loads and displays folders and worlds from {@code oldWidget} asynchronously after it finishes loading folders and worlds and sets {@link #tidyfolders_loadedFuture loadedFuture}.
+     * Loads folders and worlds from the file, or from {@code oldWidget} when there is one, asynchronously after it finishes loading folders and worlds and sets {@link #tidyfolders_loadedFuture loadedFuture}.
      */
-    @Inject(method = "<init>", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/worldselection/WorldSelectionList;pendingLevels:Ljava/util/concurrent/CompletableFuture;", opcode = Opcodes.PUTFIELD, ordinal = 0, shift = At.Shift.AFTER))
-    private void tidyfolders_loadFromListWidget(Screen parent, Minecraft client, int width, int height, String search, WorldSelectionList oldWidget, Consumer<LevelSummary> selectionCallback, Consumer<WorldSelectionList.WorldListEntry> confirmationCallback, WorldSelectionList.EntryType worldListType, CallbackInfo ci) {
+    // At RETURN, not after pendingLevels is set: Forge's Mixin only allows constructor injections at the end. Both loads run later on the client thread anyway.
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void tidyfolders_loadOnInit(Screen parent, Minecraft client, int width, int height, String search, WorldSelectionList oldWidget, Consumer<LevelSummary> selectionCallback, Consumer<WorldSelectionList.WorldListEntry> confirmationCallback, WorldSelectionList.EntryType worldListType, CallbackInfo ci) {
+        if (oldWidget == null) {
+            tidyfolders_loadFile(ci);
+            return;
+        }
         tidyfolders_loadedFuture = ((WorldSelectionListMixin) (Object) oldWidget).tidyfolders_loadedFuture.thenRunAsync(() -> {
             tidyfolders_worlds.clear();
             tidyfolders_fromFolder(tidyfolders_rootFolder, ((WorldSelectionListMixin) (Object) oldWidget).tidyfolders_rootFolder, ((WorldSelectionListMixin) (Object) oldWidget).tidyfolders_currentFolder);
@@ -159,14 +164,6 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
             tidyfolders_updateEntries();
             setSelected(null);
         }, client);
-    }
-
-    /**
-     * Loads and displays folders and worlds from {@code organizable_worlds.dat} and the vanilla level list asynchronously during init and sets {@link #tidyfolders_loadedFuture loadedFuture}. The vanilla level list stores the level summaries while {@code organizable_worlds.dat} stores the folder structure.
-     */
-    @Inject(method = "<init>", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/screens/worldselection/WorldSelectionList;pendingLevels:Ljava/util/concurrent/CompletableFuture;", opcode = Opcodes.PUTFIELD, ordinal = 1, shift = At.Shift.AFTER))
-    public void tidyfolders_loadFileOnInit(CallbackInfo ci) {
-        tidyfolders_loadFile(ci);
     }
 
     /**

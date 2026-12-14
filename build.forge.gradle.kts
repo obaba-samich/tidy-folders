@@ -1,0 +1,79 @@
+import java.util.Properties
+
+plugins {
+    java
+    id("net.minecraftforge.gradle")
+}
+
+val minecraftVersion = name.substringBeforeLast('-')
+val deps = Properties().apply { rootProject.file("gradle/mc/$minecraftVersion.properties").reader().use(::load) }
+fun dep(key: String): String = deps.getProperty(key) ?: error("gradle/mc/$minecraftVersion.properties has no $key")
+fun prop(key: String): String = rootProject.property(key).toString()
+val javaVersion = dep("java").toInt()
+val releaseVersion = "${prop("mod_version")}+$minecraftVersion"
+
+version = "$releaseVersion-forge"
+group = prop("maven_group")
+base.archivesName = prop("archives_base_name")
+
+minecraft {
+    if (minecraftVersion.startsWith("1.")) {
+        mappings("official", minecraftVersion)
+    }
+    accessTransformer = files(rootProject.file("src/main/resources/META-INF/accesstransformer.cfg"))
+    runs {
+        register("client") {
+            workingDir = rootProject.layout.projectDirectory.dir("run/$minecraftVersion-forge")
+            // In a dev run Forge doesn't read MixinConfigs from a jar manifest
+            args("--mixin.config", "tidyfolders.mixins.json")
+            if (project.hasProperty("tidyfolders.selftest")) {
+                systemProperty("tidyfolders.selftest", "true")
+            }
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(this)
+    maven(fg.forgeMaven)
+    maven(fg.minecraftLibsMaven)
+    mavenCentral()
+}
+
+dependencies {
+    implementation(minecraft.dependency("net.minecraftforge:forge:${dep("forge")}"))
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)
+    withSourcesJar()
+}
+
+tasks.withType<JavaCompile>().configureEach {
+    options.encoding = "UTF-8"
+    options.release = javaVersion
+}
+
+sourceSets["test"].java.setSrcDirs(emptyList<File>())
+sourceSets["test"].resources.setSrcDirs(emptyList<File>())
+
+tasks.named<ProcessResources>("processResources") {
+    val properties = mapOf(
+        "version" to releaseVersion,
+        "minecraft" to minecraftVersion,
+        "forge_major" to dep("forge").substringAfter('-').substringBefore('.'),
+    )
+    inputs.properties(properties)
+    exclude("fabric.mod.json", "*.accesswidener", "META-INF/neoforge.mods.toml")
+    filesMatching("META-INF/mods.toml") { expand(properties) }
+}
+
+tasks.named<Jar>("jar") {
+    // Forge finds mixin configs through the jar manifest
+    manifest.attributes("MixinConfigs" to "tidyfolders.mixins.json")
+    from(rootProject.file("LICENSE")) { rename { "LICENSE_tidyfolders" } }
+    from(rootProject.file("licenses")) { into("licenses") }
+}
+
+// Forge's dev launcher sees resources and classes as two mods unless they share a folder
+sourceSets.main.get().output.setResourcesDir(sourceSets.main.get().java.destinationDirectory.get().asFile)

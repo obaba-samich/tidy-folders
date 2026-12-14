@@ -1,3 +1,4 @@
+//? if fabric {
 package io.github.obabasamich.tidyfolders.compatibility;
 
 import io.github.obabasamich.tidyfolders.gui.screen.TidyFoldersOptionsScreen;
@@ -10,3 +11,4 @@ public class ModMenuCompat implements ModMenuApi {
         return TidyFoldersOptionsScreen::new;
     }
 }
+//?}
