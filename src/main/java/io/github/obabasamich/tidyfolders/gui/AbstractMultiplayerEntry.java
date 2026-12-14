@@ -118,7 +118,7 @@ public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry
 
     @Override
     public final void extractContent(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-        render(context, ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, tickDelta, name, ((MultiplayerServerListWidgetAccessor) ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList()).tidyfolders_getCurrentEntries().size());
+        draw(context, ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, tickDelta, name, ((MultiplayerServerListWidgetAccessor) ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList()).tidyfolders_getCurrentEntries().size());
     }
 
     /**

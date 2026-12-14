@@ -45,23 +45,23 @@ public final class FolderToolbar {
 
     public FolderToolbar(Screen screen, Target target, Consumer<AbstractWidget> add) {
         this.target = target;
-        back = Button.builder(Component.nullToEmpty("←"), _ -> {
+        back = Button.builder(Component.nullToEmpty("←"), unused -> {
             if (!target.openParent().getAsBoolean()) {
                 target.closeScreen().run();
             }
         }).size(20, 20).build();
-        moveBack = Button.builder(Component.nullToEmpty("←+"), _ -> {
+        moveBack = Button.builder(Component.nullToEmpty("←+"), unused -> {
             if (!target.isRoot().getAsBoolean() && target.canMoveSelectedBack().getAsBoolean()) {
                 target.moveSelectedBack().run();
             }
         }).size(20, 20).tooltip(TidyFolders.MOVE_ENTRY_BACK_TOOLTIP).build();
-        newFolder = Button.builder(Component.nullToEmpty("+"), _ -> target.newFolder().run()).size(20, 20).build();
-        edit = Button.builder(Component.nullToEmpty("✎"), _ -> {
+        newFolder = Button.builder(Component.nullToEmpty("+"), unused -> target.newFolder().run()).size(20, 20).build();
+        edit = Button.builder(Component.nullToEmpty("✎"), unused -> {
             if (target.canEditSelected().getAsBoolean()) {
                 target.editSelected().run();
             }
         }).size(20, 20).tooltip(Tooltip.create(Component.translatable("tidyfolders:folder.edit"))).build();
-        options = SpriteIconButton.builder(Component.translatable("tidyfolders:options.optionsButton"), _ -> Minecraft.getInstance().gui.setScreen(new TidyFoldersOptionsScreen(screen)), true)
+        options = SpriteIconButton.builder(Component.translatable("tidyfolders:options.optionsButton"), unused -> Minecraft.getInstance().gui.setScreen(new TidyFoldersOptionsScreen(screen)), true)
                 .size(20, 20)
                 .sprite(new WidgetSprites(TidyFolders.OPTIONS_BUTTON_ENABLED, TidyFolders.OPTIONS_BUTTON_DISABLED, TidyFolders.OPTIONS_BUTTON_FOCUSED), 20, 20)
                 .build();

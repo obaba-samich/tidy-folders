@@ -38,7 +38,7 @@ public class PackFolderEditScreen extends Screen {
      */
     private final @Nullable String folder;
     private final String parentFolder;
-    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 33, 60);
+    private HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 33, 60);
     private EditBox nameField;
     private Button doneButton;
     private String name;
@@ -69,7 +69,7 @@ public class PackFolderEditScreen extends Screen {
 
     @Override
     protected void init() {
-        layout.removeChildren();
+        layout = new HeaderAndFooterLayout(this, 33, 60);
         layout.addTitleHeader(getTitle(), font);
         LinearLayout content = layout.addToContents(LinearLayout.vertical().spacing(12));
         Component label = Component.translatable("tidyfolders:entry.enterName", FOLDER).withColor(0xFFA0A0A0);
@@ -83,24 +83,24 @@ public class PackFolderEditScreen extends Screen {
         content.addChild(CommonLayouts.labeledElement(font, nameField, label));
         content.addChild(FolderColor.button(() -> color, newColor -> color = newColor, 200));
         LinearLayout iconLayout = content.addChild(LinearLayout.horizontal().spacing(4));
-        iconLayout.addChild(Button.builder(Component.translatable("tidyfolders:entry.icon.select"), _ -> IconPicker.pick(path -> {
+        iconLayout.addChild(Button.builder(Component.translatable("tidyfolders:entry.icon.select"), unused -> IconPicker.pick(path -> {
             pickedIcon = path;
             iconCleared = false;
             IconPicker.toast("tidyfolders:entry.icon.selectSuccess");
         })).width(98).build());
-        iconLayout.addChild(Button.builder(Component.translatable("tidyfolders:entry.icon.delete"), _ -> {
+        iconLayout.addChild(Button.builder(Component.translatable("tidyfolders:entry.icon.delete"), unused -> {
             pickedIcon = null;
             iconCleared = true;
         }).width(98).build());
         if (folder != null) {
-            content.addChild(Button.builder(Component.translatable("tidyfolders:pack.deleteFolder"), _ -> minecraft.gui.setScreen(new ConfirmScreen(this::delete,
+            content.addChild(Button.builder(Component.translatable("tidyfolders:pack.deleteFolder"), unused -> minecraft.gui.setScreen(new ConfirmScreen(this::delete,
                     Component.translatable("tidyfolders:entry.deleteEntryQuestion", FOLDER),
                     Component.translatable("tidyfolders:pack.deleteFolderWarning", name),
                     Component.translatable("selectWorld.deleteButton"), CommonComponents.GUI_CANCEL))).width(200).build());
         }
         LinearLayout footer = layout.addToFooter(LinearLayout.vertical().spacing(4));
-        doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, _ -> done()).width(200).build());
-        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, _ -> onClose()).width(200).build());
+        doneButton = footer.addChild(Button.builder(CommonComponents.GUI_DONE, unused -> done()).width(200).build());
+        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, unused -> onClose()).width(200).build());
         doneButton.active = PackFolders.isValidName(name);
         layout.visitWidgets(this::addRenderableWidget);
         layout.arrangeElements();

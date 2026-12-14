@@ -49,7 +49,13 @@ public record BothSuppliableIntSliderCallbacks(IntSupplier minSupplier, IntSuppl
     }
 
     @Override
-    public @NonNull Function<OptionInstance<Integer>, AbstractWidget> createButton(OptionInstance.@NonNull TooltipSupplier<Integer> tooltipFactory, @NonNull Options gameOptions, int x, int y, int width, OptionInstance.@NonNull ValueUpdateListener<? super Integer> changeCallback) {
+    public @NonNull Function<OptionInstance<Integer>, AbstractWidget> createButton(OptionInstance.@NonNull TooltipSupplier<Integer> tooltipFactory, @NonNull Options gameOptions, int x, int y, int width,
+            //? if >=26.1 {
+            OptionInstance.@NonNull ValueUpdateListener<? super Integer> changeCallback
+            //?} else {
+            /*java.util.function.@NonNull Consumer<Integer> changeCallback
+            *///?}
+    ) {
         if (buttonType.get()) {
             return option -> new OptionIntTextFieldWidgetImpl(x + 20, y, width - 20, 20, option, this, tooltipFactory);
         } else {

@@ -33,7 +33,8 @@ public class TidyFolders {
     public static final String LEGACY_NAMESPACE = "organizableplayscreens";
     public static final String MOD_NAME = "Tidy Folders";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
-    public static final ScopedValue<Screen> REMOVED_NEW_SCREEN = ScopedValue.newInstance();
+    /** The screen that replaces the one being removed, while its {@code removed()} runs. */
+    public static final ThreadLocal<Screen> REMOVED_NEW_SCREEN = new ThreadLocal<>();
     public static final Identifier OPTIONS_BUTTON_ENABLED = Identifier.fromNamespaceAndPath(MOD_ID, "options/enabled");
     public static final Identifier OPTIONS_BUTTON_DISABLED = Identifier.fromNamespaceAndPath(MOD_ID, "options/disabled");
     public static final Identifier OPTIONS_BUTTON_FOCUSED = Identifier.fromNamespaceAndPath(MOD_ID, "options/focused");

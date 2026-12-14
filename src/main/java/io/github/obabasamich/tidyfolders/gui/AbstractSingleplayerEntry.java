@@ -108,7 +108,7 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
 
     @Override
     public final void extractContent(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-        render(context, ((SelectWorldScreenAccessor) screen).getList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, tickDelta, name, ((WorldListWidgetAccessor) ((SelectWorldScreenAccessor) screen).getList()).tidyfolders_getCurrentNonWorldEntries().size());
+        draw(context, ((SelectWorldScreenAccessor) screen).getList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, tickDelta, name, ((WorldListWidgetAccessor) ((SelectWorldScreenAccessor) screen).getList()).tidyfolders_getCurrentNonWorldEntries().size());
     }
 
     /**

@@ -75,7 +75,7 @@ public class TidyFoldersButtonOptionsScreen extends OptionsSubScreen {
                 addRenderableWidget(namedOption.value().createButton(options, x, y, 125));
                 j++;
             }
-            Button resetButton = Button.builder(Component.translatable("controls.reset"), _ -> {
+            Button resetButton = Button.builder(Component.translatable("controls.reset"), unused -> {
                 TidyFoldersOptions.reset(optionRow);
                 Minecraft.getInstance().gui.setScreen(new TidyFoldersButtonOptionsScreen(lastScreen));
             }).bounds(width / 2 - 155 + j * 135, y, 40, 20).build();
@@ -105,7 +105,7 @@ public class TidyFoldersButtonOptionsScreen extends OptionsSubScreen {
         GridLayout gridWidget = new GridLayout().columnSpacing(10);
         GridLayout.RowHelper adder = gridWidget.createRowHelper(2);
         adder.addChild(modOptions.buttonType.createButton(options));
-        adder.addChild(Button.builder(CommonComponents.GUI_DONE, _ -> {
+        adder.addChild(Button.builder(CommonComponents.GUI_DONE, unused -> {
             modOptions.save();
             minecraft.gui.setScreen(lastScreen);
         }).build());
@@ -116,7 +116,7 @@ public class TidyFoldersButtonOptionsScreen extends OptionsSubScreen {
     /**
      * Renders the screen.
      * Draws the title and option titles. Then, draws the {@code 'X:'} and {@code 'Y:'} text if text fields are being used.
-     * Finally, draws the buttons with {@link Screen#extractRenderState(GuiGraphicsExtractor, int, int, float) super.render(MatrixStack, int, int, float)}.
+     * Finally, draws the buttons with {@link Screen#extractRenderState(GuiGraphicsExtractor, int, int, float) super.extractRenderState(GuiGraphicsExtractor, int, int, float)}.
      *
      * @param context the draw context
      * @param mouseX  the x position of the mouse

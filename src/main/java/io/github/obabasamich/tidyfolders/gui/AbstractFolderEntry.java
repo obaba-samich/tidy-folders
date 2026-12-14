@@ -45,7 +45,7 @@ public interface AbstractFolderEntry<T extends ObjectSelectionList<E>, E extends
     }
 
     @Override
-    default void render(GuiGraphicsExtractor context, int index, int y, int x, int mouseX, int mouseY, boolean hovered, float tickDelta, String name, int listSize) {
+    default void draw(GuiGraphicsExtractor context, int index, int y, int x, int mouseX, int mouseY, boolean hovered, float tickDelta, String name, int listSize) {
         List<E> entries = getEntries();
         List<Component> details = new ArrayList<>();
         long servers = entries.stream().filter(ServerSelectionList.OnlineServerEntry.class::isInstance).count();

@@ -43,21 +43,21 @@ public class TidyFoldersOptions {
     public static final Component Y = Component.translatable("tidyfolders:options.y");
     public static final String[] KEYS = new String[]{"tidyfolders:options.backButton", "tidyfolders:options.moveEntryBackButton", "tidyfolders:options.newFolderButton", "tidyfolders:options.optionsButton", "tidyfolders:options.moveEntryIntoButton"};
     private final Path optionsFile = Platform.configDir().resolve(TidyFolders.MOD_ID + ".json");
-    public final OptionInstance<Boolean> buttonType = new OptionInstance<>("tidyfolders:options.buttonType", OptionInstance.noTooltip(), (_, value) -> Component.translatable(value ? "tidyfolders:options.textField" : "tidyfolders:options.slider"), OptionInstance.BOOLEAN_VALUES, false, _ -> {
+    public final OptionInstance<Boolean> buttonType = new OptionInstance<>("tidyfolders:options.buttonType", OptionInstance.noTooltip(), (label, value) -> Component.translatable(value ? "tidyfolders:options.textField" : "tidyfolders:options.slider"), OptionInstance.BOOLEAN_VALUES, false, unused -> {
         if (Minecraft.getInstance().gui.screen() instanceof TidyFoldersButtonOptionsScreen organizablePlayScreensButtonOptionsScreen) {
             Minecraft.getInstance().gui.setScreen(new TidyFoldersButtonOptionsScreen(organizablePlayScreensButtonOptionsScreen.getParent()));
         }
     });
-    public final OptionInstance<Integer> backButtonX = new OptionInstance<>(KEYS[0] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.LEFT.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.LEFT, buttonType), 8, _ -> updateResetButton(0));
-    public final OptionInstance<Integer> backButtonY = new OptionInstance<>(KEYS[0] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.TOP, buttonType), 8, _ -> updateResetButton(0));
-    public final OptionInstance<Integer> moveEntryBackButtonX = new OptionInstance<>(KEYS[1] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.LEFT.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.LEFT, buttonType), 36, _ -> updateResetButton(1));
-    public final OptionInstance<Integer> moveEntryBackButtonY = new OptionInstance<>(KEYS[1] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.TOP, buttonType), 8, _ -> updateResetButton(1));
-    public final OptionInstance<Integer> newFolderButtonX = new OptionInstance<>(KEYS[2] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.RIGHT.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.RIGHT, buttonType), -56, _ -> updateResetButton(2));
-    public final OptionInstance<Integer> newFolderButtonY = new OptionInstance<>(KEYS[2] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.TOP, buttonType), 8, _ -> updateResetButton(2));
-    public final OptionInstance<Integer> optionsButtonX = new OptionInstance<>(KEYS[3] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.RIGHT.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.RIGHT, buttonType), -28, _ -> updateResetButton(3));
-    public final OptionInstance<Integer> optionsButtonY = new OptionInstance<>(KEYS[3] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.TOP, buttonType), 8, _ -> updateResetButton(3));
-    public final OptionInstance<Integer> moveEntryIntoButtonX = new OptionInstance<>(KEYS[4] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.RIGHT_LIST_WIDGET.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.RIGHT_LIST_WIDGET, buttonType), -30, _ -> updateResetButton(4));
-    public final OptionInstance<Integer> moveEntryIntoButtonY = new OptionInstance<>(KEYS[4] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(0, 12, buttonType), 6, _ -> updateResetButton(4));
+    public final OptionInstance<Integer> backButtonX = new OptionInstance<>(KEYS[0] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.LEFT.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.LEFT, buttonType), 8, unused -> updateResetButton(0));
+    public final OptionInstance<Integer> backButtonY = new OptionInstance<>(KEYS[0] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.TOP, buttonType), 8, unused -> updateResetButton(0));
+    public final OptionInstance<Integer> moveEntryBackButtonX = new OptionInstance<>(KEYS[1] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.LEFT.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.LEFT, buttonType), 36, unused -> updateResetButton(1));
+    public final OptionInstance<Integer> moveEntryBackButtonY = new OptionInstance<>(KEYS[1] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.TOP, buttonType), 8, unused -> updateResetButton(1));
+    public final OptionInstance<Integer> newFolderButtonX = new OptionInstance<>(KEYS[2] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.RIGHT.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.RIGHT, buttonType), -56, unused -> updateResetButton(2));
+    public final OptionInstance<Integer> newFolderButtonY = new OptionInstance<>(KEYS[2] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.TOP, buttonType), 8, unused -> updateResetButton(2));
+    public final OptionInstance<Integer> optionsButtonX = new OptionInstance<>(KEYS[3] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.RIGHT.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.RIGHT, buttonType), -28, unused -> updateResetButton(3));
+    public final OptionInstance<Integer> optionsButtonY = new OptionInstance<>(KEYS[3] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.TOP, buttonType), 8, unused -> updateResetButton(3));
+    public final OptionInstance<Integer> moveEntryIntoButtonX = new OptionInstance<>(KEYS[4] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.RIGHT_LIST_WIDGET.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.RIGHT_LIST_WIDGET, buttonType), -30, unused -> updateResetButton(4));
+    public final OptionInstance<Integer> moveEntryIntoButtonY = new OptionInstance<>(KEYS[4] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(0, 12, buttonType), 6, unused -> updateResetButton(4));
     /**
      * Opens each screen in the folder that was open last time. Off: every screen opens at the top.
      */
@@ -293,12 +293,12 @@ public class TidyFoldersOptions {
         /**
          * This will store option values relative to the right side of a screen.
          */
-        RIGHT(() -> hasScreen(screen -> -screen.width, Integer.MIN_VALUE), -20, string -> hasScreen(screen -> Integer.parseInt(string) - screen.width, 0), TidyFoldersOptions::fromRightRelative, (_, value) -> Options.genericValueLabel(X, value)),
+        RIGHT(() -> hasScreen(screen -> -screen.width, Integer.MIN_VALUE), -20, string -> hasScreen(screen -> Integer.parseInt(string) - screen.width, 0), TidyFoldersOptions::fromRightRelative, (label, value) -> Options.genericValueLabel(X, value)),
         /**
          * This will store option values relative to the right side of the list widget in a screen.
          * The right side of list widget will be assumed to be {@code 5/6} of the screen width if a {@link JoinMultiplayerScreen} or a {@link SelectWorldScreen} could not be found.
          */
-        RIGHT_LIST_WIDGET(() -> -getListWidgetRight(), () -> hasScreen(screen -> screen.width - getListWidgetRight() - 20, Integer.MAX_VALUE - 1), string -> hasScreen(_ -> Integer.parseInt(string) - getListWidgetRight(), 0), TidyFoldersOptions::fromRightRelativeListWidget, (_, value) -> Options.genericValueLabel(X, value)),
+        RIGHT_LIST_WIDGET(() -> -getListWidgetRight(), () -> hasScreen(screen -> screen.width - getListWidgetRight() - 20, Integer.MAX_VALUE - 1), string -> hasScreen(unused -> Integer.parseInt(string) - getListWidgetRight(), 0), TidyFoldersOptions::fromRightRelativeListWidget, (label, value) -> Options.genericValueLabel(X, value)),
         /**
          * This will store option values relative to the top of a screen.
          */
@@ -325,7 +325,7 @@ public class TidyFoldersOptions {
         public final OptionInstance.CaptionBasedToString<Integer> displayValueTextGetter;
 
         ScreenRelativeCallbacks(int minInclusive, IntSupplier maxSupplier, Component displayTextPrefix) {
-            this(() -> minInclusive, maxSupplier, Integer::parseInt, UnaryOperator.identity(), (_, value) -> Options.genericValueLabel(displayTextPrefix, value));
+            this(() -> minInclusive, maxSupplier, Integer::parseInt, UnaryOperator.identity(), (label, value) -> Options.genericValueLabel(displayTextPrefix, value));
         }
 
         ScreenRelativeCallbacks(IntSupplier minSupplier, int maxInclusive, Function<String, Integer> displayValueParser, UnaryOperator<Integer> displayValueGetter, OptionInstance.CaptionBasedToString<Integer> valueTextGetter) {

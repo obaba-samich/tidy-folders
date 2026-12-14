@@ -52,7 +52,7 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
         this.color = color;
         this.packs = List.copyOf(packs);
         this.folders = folders;
-        this.moveInto = Button.builder(Component.nullToEmpty("+"), _ -> PackFolders.moveSelected(screen, folder))
+        this.moveInto = Button.builder(Component.nullToEmpty("+"), unused -> PackFolders.moveSelected(screen, folder))
                 .width(20).tooltip(TidyFolders.MOVE_ENTRY_INTO_TOOLTIP).build();
     }
 

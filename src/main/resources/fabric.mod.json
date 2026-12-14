@@ -32,9 +32,9 @@
   "accessWidener": "tidyfolders.accesswidener",
 
   "depends": {
-    "fabricloader": ">=0.20.1",
-    "minecraft": "~26.3",
-    "java": ">=25"
+    "fabricloader": ">=${fabric_loader}",
+    "minecraft": "${fabric_minecraft}",
+    "java": ">=${java}"
   },
   "breaks": {
     "organizableplayscreens": "*",

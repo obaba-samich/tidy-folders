@@ -53,7 +53,7 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
      */
     private final boolean newEntry;
 
-    private final HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 33, 60);
+    private HeaderAndFooterLayout layout = new HeaderAndFooterLayout(this, 33, 60);
     private EditBox nameField;
     private final Map<EntryType, Button> entryTypeButtons = new HashMap<>();
     private Button buttonDone;
@@ -80,7 +80,7 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
      * @param entry the entry to be edited
      */
     public AbstractEditEntryScreen(Screen parent, BooleanConsumer callback, AbstractEntry<T, E> entry) {
-        this(parent, callback, _ -> entry, entry, false);
+        this(parent, callback, unused -> entry, entry, false);
     }
 
     private AbstractEditEntryScreen(Screen parent, BooleanConsumer callback, Function<EntryType, AbstractEntry<T, E>> factory, AbstractEntry<T, E> entry, boolean newEntry) {
@@ -97,8 +97,8 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
 
     @Override
     protected void init() {
-        // Used to clear previous widgets when rebuilding widgets
-        layout.removeChildren();
+        // A fresh layout drops the widgets of the last build (1.21 layouts cannot be cleared)
+        layout = new HeaderAndFooterLayout(this, 33, 60);
         layout.addTitleHeader(Component.translatable(newEntry ? "tidyfolders:entry.new" : "tidyfolders:entry.edit", entry.getType().text().getString()), font);
 
         LinearLayout content = layout.addToContents(LinearLayout.vertical().spacing(12));
@@ -106,7 +106,7 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
             List<EntryType> entryTypes = getEntryTypes();
             GridLayout.RowHelper adder = content.addChild(new GridLayout(), LayoutSettings::alignHorizontallyCenter).createRowHelper(entryTypes.size());
             for (EntryType entryType : entryTypes) {
-                entryTypeButtons.put(entryType, adder.addChild(Button.builder(entryType.text(), _ -> setType(entryType)).width(50).build()));
+                entryTypeButtons.put(entryType, adder.addChild(Button.builder(entryType.text(), unused -> setType(entryType)).width(50).build()));
             }
         }
 
@@ -127,11 +127,11 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
 
         LinearLayout iconLayout = content.addChild(LinearLayout.horizontal().spacing(4));
         iconLayout.addChild(Button.builder(Component.translatable("tidyfolders:entry.icon.select"), this::selectIcon).width(98).build());
-        iconLayout.addChild(Button.builder(Component.translatable("tidyfolders:entry.icon.delete"), _ -> minecraft.gui.setScreen(new ConfirmScreen(this::deleteIcon, Component.translatable("tidyfolders:entry.deleteEntryQuestion", Component.translatable("tidyfolders:entry.icon")), Component.translatable("tidyfolders:entry.deleteEntryWarning", Component.translatable("tidyfolders:entry.icon")), Component.translatable("tidyfolders:entry.icon.delete"), CommonComponents.GUI_CANCEL))).width(98).build());
+        iconLayout.addChild(Button.builder(Component.translatable("tidyfolders:entry.icon.delete"), unused -> minecraft.gui.setScreen(new ConfirmScreen(this::deleteIcon, Component.translatable("tidyfolders:entry.deleteEntryQuestion", Component.translatable("tidyfolders:entry.icon")), Component.translatable("tidyfolders:entry.deleteEntryWarning", Component.translatable("tidyfolders:entry.icon")), Component.translatable("tidyfolders:entry.icon.delete"), CommonComponents.GUI_CANCEL))).width(98).build());
 
         LinearLayout footer = layout.addToFooter(LinearLayout.vertical().spacing(4));
-        buttonDone = footer.addChild(Button.builder(CommonComponents.GUI_DONE, _ -> saveAndClose()).width(200).build());
-        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, _ -> callback.accept(false)).width(200).build());
+        buttonDone = footer.addChild(Button.builder(CommonComponents.GUI_DONE, unused -> saveAndClose()).width(200).build());
+        footer.addChild(Button.builder(CommonComponents.GUI_CANCEL, unused -> callback.accept(false)).width(200).build());
 
         layout.visitWidgets(this::addRenderableWidget);
         layout.arrangeElements();

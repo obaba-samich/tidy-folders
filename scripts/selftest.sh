@@ -21,8 +21,10 @@ for target in "${targets[@]}"; do
     # No sound, no first-start screens
     printf 'onboardAccessibility:false\nsoundCategory_master:0.0\ntutorialStep:none\njoinedFirstServer:true\nskipMultiplayerWarning:true\n' > "$dir/options.txt"
     log="run/selftest-$target.log"
+    # Fabric runs the built jar like a real install; NeoForge and Forge use their dev launch
+    case "$target" in *-fabric) task=runProductionSelfTest ;; *) task=runClient ;; esac
     ALSOFT_DRIVERS=null timeout 420 nice -n 19 xvfb-run -a -s "-screen 0 1280x720x24" \
-        ./gradlew --no-daemon --max-workers=2 ":$target:runClient" -Ptidyfolders.selftest=true ${GRADLE_ARGS:-} > "$log" 2>&1
+        ./gradlew --no-daemon --max-workers=2 ":$target:$task" -Ptidyfolders.selftest=true ${GRADLE_ARGS:-} > "$log" 2>&1
     if [ -f "$dir/tidyfolders-selftest.txt" ]; then
         result=$(cat "$dir/tidyfolders-selftest.txt")
     else

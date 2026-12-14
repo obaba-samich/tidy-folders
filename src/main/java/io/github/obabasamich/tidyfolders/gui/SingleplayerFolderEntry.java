@@ -44,7 +44,7 @@ public class SingleplayerFolderEntry extends AbstractSingleplayerEntry implement
         super(screen, parent, EntryType.FOLDER, name, customIconImage);
         this.nonWorldEntries = nonWorldEntries;
         this.worldEntries = worldEntries;
-        buttonMoveInto = Button.builder(Component.nullToEmpty("+"), _ -> {
+        buttonMoveInto = Button.builder(Component.nullToEmpty("+"), unused -> {
             WorldSelectionList levelList = ((SelectWorldScreenAccessor) screen).getList();
             WorldSelectionList.Entry entry = levelList.getSelected();
             if (entry instanceof WorldSelectionList.WorldListEntry worldEntry) {

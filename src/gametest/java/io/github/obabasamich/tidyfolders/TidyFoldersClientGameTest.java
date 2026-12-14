@@ -409,12 +409,12 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         context.waitTicks(2);
         assertPackFolder(context, "Faithful");
         context.clickScreenButton("gui.done");
-        context.runOnClient(_ -> TidyFolders.getInstance().options.rememberFolder.set(false));
+        context.runOnClient(unused -> TidyFolders.getInstance().options.rememberFolder.set(false));
         context.clickScreenButton("options.resourcepack");
         context.waitForScreen(PackSelectionScreen.class);
         context.waitTicks(2);
         assertPackFolder(context, "");
-        context.runOnClient(_ -> TidyFolders.getInstance().options.rememberFolder.set(true));
+        context.runOnClient(unused -> TidyFolders.getInstance().options.rememberFolder.set(true));
         context.clickScreenButton("gui.done");
         context.clickScreenButton("gui.done");
         context.waitForScreen(TitleScreen.class);
@@ -615,7 +615,7 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         // Move mouse
         setCursorPos(context, widget.getX(), widget.getY());
         // Click
-        context.runOnClient(_ -> widget.onClick(new MouseButtonEvent(widget.getX(), widget.getY(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
+        context.runOnClient(unused -> widget.onClick(new MouseButtonEvent(widget.getX(), widget.getY(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
     }
 
     private <T extends ObjectSelectionList.Entry<? super T>> void clickListWidgetEntry(ClientGameTestContext context, Class<T> entryClass, int xOffset) {
@@ -647,7 +647,7 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         // Move mouse
         setCursorPos(context, folderEntry.getButtonMoveInto().getX(), folderEntry.getButtonMoveInto().getY());
         // Click
-        context.runOnClient(_ -> folderEntry.getButtonMoveInto().onClick(new MouseButtonEvent(folderEntry.getButtonMoveInto().getX(), folderEntry.getButtonMoveInto().getY(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
+        context.runOnClient(unused -> folderEntry.getButtonMoveInto().onClick(new MouseButtonEvent(folderEntry.getButtonMoveInto().getX(), folderEntry.getButtonMoveInto().getY(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false));
     }
 
     private ObjectSelectionList<?> getListWidget(Minecraft client) {

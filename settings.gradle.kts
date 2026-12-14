@@ -18,14 +18,19 @@ rootProject.name = "tidy-folders"
 
 // Every Minecraft version and the loaders built for it. Quilt loads the Fabric jar.
 val targets = linkedMapOf(
+    "1.21.11" to listOf("fabric"),
+    "26.2" to listOf("fabric", "neoforge", "forge"),
     "26.3" to listOf("fabric", "neoforge", "forge"),
+    "26.4" to listOf("fabric", "neoforge", "forge"),
 )
 
 stonecutter {
     create(rootProject) {
         targets.forEach { (minecraft, loaders) ->
             loaders.forEach { loader ->
-                version("$minecraft-$loader", minecraft).buildscript("build.$loader.gradle.kts")
+                // Fabric on obfuscated versions (before 26.1) needs Loom's remapping plugin
+                val script = if (loader == "fabric" && minecraft.startsWith("1.")) "fabric-remap" else loader
+                version("$minecraft-$loader", minecraft).buildscript("build.$script.gradle.kts")
             }
         }
         vcsVersion = "26.3-fabric"

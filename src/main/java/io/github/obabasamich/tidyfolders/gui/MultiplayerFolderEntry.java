@@ -47,7 +47,7 @@ public class MultiplayerFolderEntry extends AbstractMultiplayerEntry implements 
     public MultiplayerFolderEntry(@NotNull JoinMultiplayerScreen screen, @Nullable MultiplayerFolderEntry parent, @NotNull String name, @Nullable NativeImage customIconImage, @NotNull List<ServerSelectionList.Entry> entries) {
         super(screen, parent, EntryType.FOLDER, name, customIconImage);
         this.entries = entries;
-        buttonMoveInto = Button.builder(Component.nullToEmpty("+"), _ -> {
+        buttonMoveInto = Button.builder(Component.nullToEmpty("+"), unused -> {
             ServerSelectionList serverListWidget = ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList();
             ServerSelectionList.Entry entry = serverListWidget.getSelected();
             if (entry != null) {
@@ -85,8 +85,8 @@ public class MultiplayerFolderEntry extends AbstractMultiplayerEntry implements 
 
     /// @see ServerSelectionList.OnlineServerEntry#extractContent(GuiGraphicsExtractor, int, int, boolean, float)
     @Override
-    public void render(GuiGraphicsExtractor context, int index, int y, int x, int mouseX, int mouseY, boolean hovered, float tickDelta, String name, int listSize) {
-        AbstractFolderEntry.super.render(context, index, y, x, mouseX, mouseY, hovered, tickDelta, name, listSize);
+    public void draw(GuiGraphicsExtractor context, int index, int y, int x, int mouseX, int mouseY, boolean hovered, float tickDelta, String name, int listSize) {
+        AbstractFolderEntry.super.draw(context, index, y, x, mouseX, mouseY, hovered, tickDelta, name, listSize);
 
         // Ping servers inside folders similar to ServerSelectionList.OnlineServerEntry#extractContent
         for (ServerSelectionList.Entry entry : entries) {

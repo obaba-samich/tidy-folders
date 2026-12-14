@@ -75,7 +75,7 @@ public interface AbstractEntry<T extends ObjectSelectionList<E>, E extends Objec
     default void updateButtonStates(@Nullable E entry) {
     }
 
-    void render(GuiGraphicsExtractor context, int index, int y, int x, int mouseX, int mouseY, boolean hovered, float tickDelta, String name, int listSize);
+    void draw(GuiGraphicsExtractor context, int index, int y, int x, int mouseX, int mouseY, boolean hovered, float tickDelta, String name, int listSize);
 
     /**
      * Renders a section entry with the given parameters.

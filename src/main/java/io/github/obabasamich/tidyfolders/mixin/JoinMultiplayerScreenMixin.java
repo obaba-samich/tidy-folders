@@ -50,13 +50,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @SuppressWarnings("JavadocReference")
 @Mixin(JoinMultiplayerScreen.class)
 public abstract class JoinMultiplayerScreenMixin extends Screen {
+    // These buttons had other names before 26.1; aliases would not survive remapping on obfuscated versions
+    //? if >=26.1 {
+    @Shadow
+    private Button joinButton;
+    //?} else {
+    /*@Shadow
+    private Button selectButton;
+    *///?}
+
+    private Button tidyfolders$joinButton() {
+        //? if >=26.1 {
+        return joinButton;
+        //?} else {
+        /*return selectButton;
+        *///?}
+    }
+
+
     @Shadow
     @Final
     private Screen lastScreen;
     @Shadow
     protected ServerSelectionList serverSelectionList;
-    @Shadow
-    private Button joinButton;
 
     @Shadow
     protected abstract void onSelectedChange();
@@ -152,7 +168,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
 
         ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_setPathWidget(tidyfolders_pathWidget);
         ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_setSearchBox(tidyfolders_searchBox);
-        tidyfolders_searchBox.setResponder(_ -> {
+        tidyfolders_searchBox.setResponder(unused -> {
             serverListWidget.setSelected(null);
             ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_refresh();
             onSelectedChange();
@@ -357,9 +373,9 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
         }
         ServerSelectionList.Entry selectedEntry = serverSelectionList.getSelected();
         if (selectedEntry instanceof ServerSelectionList.OnlineServerEntry) {
-            joinButton.setMessage(Component.translatable("selectServer.select"));
+            tidyfolders$joinButton().setMessage(Component.translatable("selectServer.select"));
         } else if (selectedEntry instanceof AbstractEntry<?, ?> abstractEntry) {
-            abstractEntry.updateScreenButtonStates(joinButton, editButton, deleteButton, null);
+            abstractEntry.updateScreenButtonStates(tidyfolders$joinButton(), editButton, deleteButton, null);
         }
         tidyfolders_buttonCancel.setMessage(((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_isRootFolder() ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK);
         tidyfolders_toolbar.update();
@@ -450,7 +466,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractRenderState(graphics, mouseX, mouseY, a);
         if (serverSelectionList != null) {
-            tidyfolders_drag.render(graphics, serverSelectionList, mouseX, mouseY, MultiplayerFolderEntry.class::isInstance);
+            tidyfolders_drag.draw(graphics, serverSelectionList, mouseX, mouseY, MultiplayerFolderEntry.class::isInstance);
         }
     }
 }

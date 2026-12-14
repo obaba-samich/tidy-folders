@@ -76,7 +76,7 @@ public final class FolderDrag {
     /**
      * Draws the dragged entry's name at the mouse and highlights the folder it would land in.
      */
-    public void render(GuiGraphicsExtractor graphics, ObjectSelectionList<?> list, int mouseX, int mouseY, Predicate<ObjectSelectionList.Entry<?>> isFolder) {
+    public void draw(GuiGraphicsExtractor graphics, ObjectSelectionList<?> list, int mouseX, int mouseY, Predicate<ObjectSelectionList.Entry<?>> isFolder) {
         if (!active || dragged == null || label == null) {
             return;
         }

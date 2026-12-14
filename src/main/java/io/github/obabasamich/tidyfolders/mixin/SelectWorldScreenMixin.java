@@ -47,19 +47,55 @@ import java.util.function.Consumer;
 @SuppressWarnings("JavadocReference")
 @Mixin(SelectWorldScreen.class)
 public abstract class SelectWorldScreenMixin extends Screen {
+    // These buttons had other names before 26.1; aliases would not survive remapping on obfuscated versions
+    //? if >=26.1 {
+    @Shadow
+    private Button playWorldButton;
+    @Shadow
+    private Button recreateButton;
+    @Shadow
+    private Button editButton;
+    //?} else {
+    /*@Shadow
+    private Button selectButton;
+    @Shadow
+    private Button copyButton;
+    @Shadow
+    private Button renameButton;
+    *///?}
+
+    private Button tidyfolders$playWorldButton() {
+        //? if >=26.1 {
+        return playWorldButton;
+        //?} else {
+        /*return selectButton;
+        *///?}
+    }
+
+    private Button tidyfolders$recreateButton() {
+        //? if >=26.1 {
+        return recreateButton;
+        //?} else {
+        /*return copyButton;
+        *///?}
+    }
+
+    private Button tidyfolders$editButton() {
+        //? if >=26.1 {
+        return editButton;
+        //?} else {
+        /*return renameButton;
+        *///?}
+    }
+
+
     @Shadow
     @Final
     protected Screen lastScreen;
     @Shadow
     private WorldSelectionList list;
     @Shadow
-    private Button playWorldButton;
-    @Shadow
-    private Button recreateButton;
-    @Shadow
     protected EditBox searchBox;
-    @Shadow
-    private Button editButton;
     @Shadow
     private Button deleteButton;
 
@@ -287,9 +323,9 @@ public abstract class SelectWorldScreenMixin extends Screen {
     private void tidyfolders_updateButtonStates(LevelSummary summary, CallbackInfo ci) {
         WorldSelectionList.Entry selectedEntry = list.getSelected();
         if (selectedEntry instanceof WorldSelectionList.WorldListEntry) {
-            playWorldButton.setMessage(Component.translatable("selectWorld.select"));
+            tidyfolders$playWorldButton().setMessage(Component.translatable("selectWorld.select"));
         } else if (selectedEntry instanceof AbstractEntry<?, ?> abstractEntry) {
-            abstractEntry.updateScreenButtonStates(playWorldButton, editButton, deleteButton, recreateButton);
+            abstractEntry.updateScreenButtonStates(tidyfolders$playWorldButton(), tidyfolders$editButton(), deleteButton, tidyfolders$recreateButton());
         }
         tidyfolders_toolbar.update();
         tidyfolders_buttonCancel.setMessage(((WorldListWidgetAccessor) list).tidyfolders_isRootFolder() ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK);
@@ -301,7 +337,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
                 }
             }
             if (selectedEntry instanceof AbstractEntry<?, ?>) {
-                editButton.active = false;
+                tidyfolders$editButton().active = false;
                 deleteButton.active = false;
             }
             return;
@@ -381,7 +417,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         super.extractRenderState(graphics, mouseX, mouseY, a);
         if (list != null) {
-            tidyfolders_drag.render(graphics, list, mouseX, mouseY, SingleplayerFolderEntry.class::isInstance);
+            tidyfolders_drag.draw(graphics, list, mouseX, mouseY, SingleplayerFolderEntry.class::isInstance);
         }
     }
 

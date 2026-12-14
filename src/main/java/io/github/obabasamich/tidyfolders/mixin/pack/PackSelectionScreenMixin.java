@@ -259,7 +259,7 @@ public abstract class PackSelectionScreenMixin extends Screen implements PackFol
         super.extractRenderState(graphics, mouseX, mouseY, a);
         TransferableSelectionList available = ((PackSelectionScreenAccessor) this).tidyfolders$getAvailablePackList();
         if (available != null) {
-            this.tidyfolders$drag.render(graphics, available, mouseX, mouseY, PackFolderEntry.class::isInstance);
+            this.tidyfolders$drag.draw(graphics, available, mouseX, mouseY, PackFolderEntry.class::isInstance);
         }
     }
 }

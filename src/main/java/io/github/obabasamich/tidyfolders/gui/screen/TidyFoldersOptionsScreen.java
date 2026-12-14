@@ -25,12 +25,12 @@ public class TidyFoldersOptionsScreen extends Screen {
     protected void init() {
         GridLayout gridWidget = new GridLayout().spacing(4);
         GridLayout.RowHelper adder = gridWidget.createRowHelper(2);
-        adder.addChild(Button.builder(Component.translatable("tidyfolders:options.buttonDrag"), _ -> minecraft.gui.setScreen(new TidyFoldersButtonDragScreen(this))).width(98).build());
-        adder.addChild(Button.builder(Component.translatable("tidyfolders:options.buttonOptions"), _ -> minecraft.gui.setScreen(new TidyFoldersButtonOptionsScreen(this))).width(98).build());
+        adder.addChild(Button.builder(Component.translatable("tidyfolders:options.buttonDrag"), unused -> minecraft.gui.setScreen(new TidyFoldersButtonDragScreen(this))).width(98).build());
+        adder.addChild(Button.builder(Component.translatable("tidyfolders:options.buttonOptions"), unused -> minecraft.gui.setScreen(new TidyFoldersButtonOptionsScreen(this))).width(98).build());
         adder.addChild(TidyFolders.getInstance().options.rememberFolder.createButton(minecraft.options, 0, 0, 200), 2);
         layout.addToContents(gridWidget);
 
-        layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, _ -> onClose()).width(200).build());
+        layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, unused -> onClose()).width(200).build());
 
         layout.visitWidgets(this::addRenderableWidget);
         layout.arrangeElements();

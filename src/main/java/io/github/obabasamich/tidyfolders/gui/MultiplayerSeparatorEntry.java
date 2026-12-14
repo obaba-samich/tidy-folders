@@ -17,7 +17,7 @@ public class MultiplayerSeparatorEntry extends AbstractMultiplayerEntry {
     }
 
     @Override
-    public void render(GuiGraphicsExtractor context, int index, int y, int x, int mouseX, int mouseY, boolean hovered, float tickDelta, String name, int listSize) {
+    public void draw(GuiGraphicsExtractor context, int index, int y, int x, int mouseX, int mouseY, boolean hovered, float tickDelta, String name, int listSize) {
         renderSeparatorEntry(context, index, y, x, mouseX, mouseY, hovered, name, listSize);
     }
 }

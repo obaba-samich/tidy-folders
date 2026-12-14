@@ -49,11 +49,11 @@ public class TidyFoldersButtonDragScreen extends Screen {
     protected void init() {
         layout.addTitleHeader(title, font);
 
-        draggableButtons.add(addRenderableWidget(Button.builder(Component.nullToEmpty("←"), _ -> {}).bounds(options.backButtonX.get(), options.backButtonY.get(), 20, 20).build()));
-        draggableButtons.add(addRenderableWidget(Button.builder(Component.nullToEmpty("←+"), _ -> {}).bounds(options.moveEntryBackButtonX.get(), options.moveEntryBackButtonY.get(), 20, 20).tooltip(TidyFolders.MOVE_ENTRY_BACK_TOOLTIP).build()));
-        draggableButtons.add(addRenderableWidget(Button.builder(Component.nullToEmpty("+"), _ -> {}).bounds(options.getValue(options.newFolderButtonX), options.newFolderButtonY.get(), 20, 20).build()));
+        draggableButtons.add(addRenderableWidget(Button.builder(Component.nullToEmpty("←"), unused -> {}).bounds(options.backButtonX.get(), options.backButtonY.get(), 20, 20).build()));
+        draggableButtons.add(addRenderableWidget(Button.builder(Component.nullToEmpty("←+"), unused -> {}).bounds(options.moveEntryBackButtonX.get(), options.moveEntryBackButtonY.get(), 20, 20).tooltip(TidyFolders.MOVE_ENTRY_BACK_TOOLTIP).build()));
+        draggableButtons.add(addRenderableWidget(Button.builder(Component.nullToEmpty("+"), unused -> {}).bounds(options.getValue(options.newFolderButtonX), options.newFolderButtonY.get(), 20, 20).build()));
 
-        SpriteIconButton buttonOptions = addRenderableWidget(SpriteIconButton.builder(Component.translatable("tidyfolders:options.optionsButton"), _ -> {}, true)
+        SpriteIconButton buttonOptions = addRenderableWidget(SpriteIconButton.builder(Component.translatable("tidyfolders:options.optionsButton"), unused -> {}, true)
                 .size(20, 20)
                 .sprite(new WidgetSprites(
                         TidyFolders.OPTIONS_BUTTON_ENABLED,
@@ -65,7 +65,7 @@ public class TidyFoldersButtonDragScreen extends Screen {
         buttonOptions.setPosition(options.getValue(options.optionsButtonX), options.optionsButtonY.get());
         draggableButtons.add(buttonOptions);
 
-        layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, _ -> onClose()).width(200).build());
+        layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, unused -> onClose()).width(200).build());
 
         layout.visitWidgets(this::addRenderableWidget);
         layout.arrangeElements();

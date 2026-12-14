@@ -222,7 +222,11 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
             String type = nbtEntry.getStringOr("type", "");
             switch (type) {
                 case "minecraft:world" -> {
+                    //? if >=26.1 {
                     int index = Collections.binarySearch(levels, new LevelSummary(null, LevelVersionInvoker.create(0, nbtEntry.getLongOr("lastPlayed", 0), null, 0, null, false), nbtEntry.getStringOr("name", ""), false, false, false, false, null));
+                    //?} else {
+                    /*int index = Collections.binarySearch(levels, new LevelSummary(null, LevelVersionInvoker.create(0, nbtEntry.getLongOr("lastPlayed", 0), null, 0, null, false), nbtEntry.getStringOr("name", ""), false, false, false, null));
+                    *///?}
                     if (index < 0) {
                         // Played without the mod, the last played time no longer matches; the world's folder name is unique
                         index = tidyfolders_indexOfLevel(levels, nbtEntry.getStringOr("name", ""));
