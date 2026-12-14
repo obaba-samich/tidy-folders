@@ -24,6 +24,9 @@ loom {
     accessWidenerPath = rootProject.file("src/main/resources/tidyfolders.accesswidener")
     runs.configureEach {
         runDir("../../run/$minecraft-fabric")
+        if (project.hasProperty("tidyfolders.selftest")) {
+            property("tidyfolders.selftest", "true")
+        }
     }
 }
 
@@ -60,7 +63,7 @@ tasks.withType<JavaCompile>().configureEach {
 tasks.named<ProcessResources>("processResources") {
     val properties = mapOf("version" to releaseVersion, "minecraft" to minecraft)
     inputs.properties(properties)
-    exclude("META-INF/neoforge.mods.toml", "META-INF/mods.toml", "META-INF/accesstransformer.cfg")
+    exclude("META-INF/neoforge.mods.toml", "META-INF/mods.toml", "META-INF/accesstransformer.cfg", "pack.mcmeta")
     filesMatching("fabric.mod.json") { expand(properties) }
 }
 

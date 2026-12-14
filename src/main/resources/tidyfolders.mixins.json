@@ -23,7 +23,9 @@
         "accessor.NativeImageInvoker",
         "accessor.OptionInstanceAccessor",
         "accessor.SelectWorldScreenAccessor",
-        "accessor.ServerSelectionListAccessor"
+        "accessor.ServerSelectionListAccessor",
+        "SelfTestMixin",
+        "accessor.ScreenRenderablesAccessor"
     ],
     "injectors": {
         "defaultRequire": 1
