@@ -1,0 +1,30 @@
+{
+    "required": true,
+    "minVersion": "0.8",
+    "package": "com.kevinthegreat.organizableplayscreens.mixin",
+    "compatibilityLevel": "JAVA_17",
+    "client": [
+        "GuiMixin",
+        "JoinMultiplayerScreenMixin",
+        "SelectWorldScreenMixin",
+        "ServerEntryMixin",
+        "ServerSelectionListMixin",
+        "ServerSelectionListMixin$ServerEntryAccessor",
+        "WorldSelectionListMixin",
+        "WorldSelectionListMixin$WorldEntryAccessor",
+        "accessor.AbstractSelectionListInvoker",
+        "accessor.FaviconTextureAccessor",
+        "accessor.JoinMultiplayerScreenAccessor",
+        "accessor.LevelVersionInvoker",
+        "accessor.NativeImageInvoker",
+        "accessor.OptionInstanceAccessor",
+        "accessor.SelectWorldScreenAccessor",
+        "accessor.ServerSelectionListAccessor"
+    ],
+    "injectors": {
+        "defaultRequire": 1
+    },
+    "mixinextras": {
+        "minVersion": "0.5.0"
+    }
+}

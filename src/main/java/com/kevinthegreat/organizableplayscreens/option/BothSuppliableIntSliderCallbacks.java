@@ -1,0 +1,69 @@
+package com.kevinthegreat.organizableplayscreens.option;
+
+import com.mojang.serialization.Codec;
+import net.minecraft.client.OptionInstance;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.util.Mth;
+import org.jspecify.annotations.NonNull;
+
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.IntSupplier;
+import java.util.function.UnaryOperator;
+
+/**
+ * A {@link OptionInstance.IntRangeBase} implementation with suppliable min and max (both inclusive) bounds,
+ * custom value parser and value getter, and the button type to use.
+ *
+ * <p>This can be used to have dynamic lower and upper bounds for an option.
+ * This supports custom display value parser and display value getter
+ * used to parse user inputted string and get display value from option value, respectively.
+ * This supports two button types: slider and text field, both with the same functionality.
+ *
+ * @param minSupplier        supplier for the minimum value of the option
+ * @param maxSupplier        supplier for the maximum value of the option
+ * @param displayValueParser function to parse option value from display value string
+ * @param displayValueGetter function to transform option value to display value
+ * @param buttonType         the type of button that will be created by the option.
+ *                           If the option value is {@code false}, the button will be a slider, and
+ *                           if the option value is {@code true}, the button will be a text field.
+ */
+public record BothSuppliableIntSliderCallbacks(IntSupplier minSupplier, IntSupplier maxSupplier, Function<String, Integer> displayValueParser, UnaryOperator<Integer> displayValueGetter, OptionInstance<Boolean> buttonType) implements OptionInstance.IntRangeBase {
+    public BothSuppliableIntSliderCallbacks(int minInclusive, int maxInclusive, OptionInstance<Boolean> buttonType) {
+        this(() -> minInclusive, () -> maxInclusive, Integer::parseInt, UnaryOperator.identity(), buttonType);
+    }
+
+    public BothSuppliableIntSliderCallbacks(OrganizablePlayScreensOptions.ScreenRelativeCallbacks screenRelativeCallbacks, OptionInstance<Boolean> buttonType) {
+        this(screenRelativeCallbacks.minSupplier, screenRelativeCallbacks.maxSupplier, screenRelativeCallbacks.displayValueParser, screenRelativeCallbacks.displayValueGetter, buttonType);
+    }
+
+    @Override
+    public int minInclusive() {
+        return minSupplier.getAsInt();
+    }
+
+    @Override
+    public int maxInclusive() {
+        return maxSupplier.getAsInt();
+    }
+
+    @Override
+    public @NonNull Function<OptionInstance<Integer>, AbstractWidget> createButton(OptionInstance.@NonNull TooltipSupplier<Integer> tooltipFactory, @NonNull Options gameOptions, int x, int y, int width, OptionInstance.@NonNull ValueUpdateListener<? super Integer> changeCallback) {
+        if (buttonType.get()) {
+            return option -> new OptionIntTextFieldWidgetImpl(x + 20, y, width - 20, 20, option, this, tooltipFactory);
+        } else {
+            return OptionInstance.IntRangeBase.super.createButton(tooltipFactory, gameOptions, x, y, width, changeCallback);
+        }
+    }
+
+    @Override
+    public @NonNull Optional<Integer> validateValue(@NonNull Integer integer) {
+        return Optional.of(Mth.clamp(integer, minInclusive(), maxInclusive()));
+    }
+
+    @Override
+    public @NonNull Codec<Integer> codec() {
+        return Codec.intRange(Integer.MIN_VALUE, Integer.MAX_VALUE);
+    }
+}

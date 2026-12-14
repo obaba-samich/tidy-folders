@@ -1,0 +1,10 @@
+accessWidener v1 official
+# Singleplayer
+extendable  class   net/minecraft/client/gui/screens/worldselection/WorldSelectionList$WorldListEntry
+
+# Mutiplayer
+extendable  method  net/minecraft/client/gui/screens/multiplayer/ServerSelectionList$Entry   matches    (Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList$Entry;)Z
+
+# Options
+accessible  class   net/minecraft/client/OptionInstance$SliderableValueSet
+extendable  class   net/minecraft/client/OptionInstance$IntRangeBase
