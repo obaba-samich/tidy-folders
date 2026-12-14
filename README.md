@@ -1,7 +1,7 @@
 # Tidy Folders
 
-Folders for your **worlds**, **servers** and **resource packs** in Minecraft 26.3, with one look and the same controls
-on all three screens. Client-side Fabric mod.
+Folders for your **worlds**, **servers** and **resource packs**, with one look and the same controls on all three
+screens. Client-side mod for **Fabric, NeoForge and Forge** on **Minecraft 1.21.11, 26.2, 26.3 and 26.4**.
 
 | Worlds | Servers (search) | Resource packs |
 | --- | --- | --- |
@@ -17,15 +17,22 @@ on all three screens. Client-side Fabric mod.
 
 ## Install
 
-1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for **Minecraft 26.3** (Java 25, which the
-   launcher provides).
-2. Download `tidy-folders-<version>+26.3.jar` from the [latest release](https://github.com/obaba-samich/tidy-folders/releases/latest).
-   Use the plain jar, not the `-sources` one.
-3. Put it in the `mods` folder of your game or instance.
+1. Pick the file for your Minecraft version and loader from the [latest release](https://github.com/obaba-samich/tidy-folders/releases/latest)
+   (or Modrinth). Files are named `tidy-folders-<version>+<minecraft>-<loader>.jar`; skip the `-sources` ones.
 
-Fabric API isn't needed. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds an options button in the
-mod list; the options are also behind the sliders icon at the top right of each screen. It only changes your own menus, so it works on any
-server.
+   | Minecraft | Fabric | NeoForge | Forge |
+   | --- | --- | --- | --- |
+   | 26.4 | ✅ | ✅ | ✅ |
+   | 26.3 | ✅ | ✅ | ✅ |
+   | 26.2 | ✅ | ✅ | ✅ |
+   | 1.21.11 | ✅ | ✅ | ✅ |
+
+   On Quilt, use the Fabric file (Quilt loads Fabric mods).
+2. Put it in the `mods` folder of your game or instance.
+
+It needs nothing else: no Fabric API, no library mods. The options are behind the sliders icon at the top right of each
+screen, and in the mod list (with [Mod Menu](https://modrinth.com/mod/modmenu) on Fabric, built in on NeoForge and
+Forge). It only changes your own menus, so it works on any server.
 
 ### Coming from Folders! or Organize
 
@@ -37,7 +44,7 @@ Tidy Folders is a merge of two mods:
   https://github.com/creeperkatze/mc-mods/tree/main/organize
 
 All the credit for the original work goes to them. **Remove both originals** from your mods folder before adding Tidy
-Folders: it replaces them, and Fabric refuses to start with them together. Your folders carry over without any steps:
+Folders: it replaces them, and the game refuses to start with them together. Your folders carry over without any steps:
 Tidy Folders reads the same `organizable_worlds.dat`, `organizable_servers.dat` and `resourcepacks/` folders, and
 Folders!' button settings. If you go back to Folders!, your world and server folders are still there; only the extras
 (colors, remembered pack folder) are ignored.
@@ -113,13 +120,20 @@ your other mods, and `logs/latest.log`.
 
 ## Building
 
-JDK 25, then `./gradlew build`. The jar is in `build/libs/`. `./gradlew runClientGameTest` runs the in-game test of all
-three screens in a throwaway instance under `build/run/`.
+One source tree builds every version and loader with [Stonecutter](https://stonecutter.kikugie.dev/): each target is a
+project named `<minecraft>-<loader>` (see `settings.gradle.kts`), with versions in `gradle/mc/`. You need JDK 25 and
+JDK 21 (Gradle can download them).
+
+- `./gradlew build` builds everything; jars land in `versions/<target>/build/libs/`.
+- `./gradlew :26.3-fabric:build` builds one target.
+- `scripts/selftest.sh all` starts every target once, headless and without sound, in a throwaway game folder under
+  `run/`, and runs a self-test that makes folders on all three screens and moves entries in and out (needs `xvfb-run`).
+  `scripts/selftest.sh 26.3-forge` runs one.
 
 ## Disclosure
 
 The merge and the new features were written with help from an AI assistant (Claude). It is tested by unit tests and an
-in-game test that drives all three screens, but please report anything odd.
+in-game self-test on every version and loader that drives all three screens, but please report anything odd.
 
 ## License
 

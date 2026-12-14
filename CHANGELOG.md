@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+- Now on **NeoForge** and **Forge** as well as Fabric (and Quilt through the Fabric file).
+- Now on **Minecraft 1.21.11, 26.2 and 26.4** as well as 26.3: one release, a file per version and loader.
+- On NeoForge and Forge the options open from the mod list's config button.
+- Before 26.3 the custom icon file picker uses the system file dialog through LWJGL's tinyfd.
+- Custom folder icons are kept in memory by the mod itself, so they can still be copied and saved on 26.4.
+- Fixes found while porting: the hooks no longer depend on parameter names or on injecting mid-constructor, which
+  Forge's Mixin would refuse.
+
 ## 1.1.0+26.3
 - Nested folders on all three screens, including resource pack folders inside folders.
 - Drag an entry by its name onto a folder to move it there, or onto the back button to move it up. Pack files are moved
