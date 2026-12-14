@@ -9,7 +9,7 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 import java.util.List;
 
 /**
- * List internals the pack screen needs to add folder rows above the packs.
+ * List internals: the pack screen adds folder rows above the packs.
  */
 @Mixin(AbstractSelectionList.class)
 public interface AbstractSelectionListAccessor {
@@ -18,4 +18,5 @@ public interface AbstractSelectionListAccessor {
 
     @Invoker("repositionEntries")
     void tidyfolders$repositionEntries();
+
 }

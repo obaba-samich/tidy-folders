@@ -264,6 +264,26 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         clickScreenButton(context, "←");
         context.waitTicks(2);
 
+        // Drag and drop: grab the root pack by its name, drop it on the folder, then drop it on the back button
+        dragPack(context, "file/outside", client -> {
+            PackFolderEntry folder = getPackFolder(client, "Faithful");
+            return new Vector2d(folder.getContentX() + 60, folder.getContentY() + 10);
+        });
+        if (!Files.isDirectory(packDir.resolve("Faithful").resolve("outside")) || Files.exists(packDir.resolve("outside"))) {
+            throw new AssertionError("Dragging the pack onto the folder did not move it");
+        }
+        context.runOnClient(client -> PackFolders.open((PackSelectionScreen) client.gui.screen(), "Faithful"));
+        context.waitTicks(2);
+        dragPack(context, "file/Faithful/outside", client -> {
+            AbstractWidget back = findButton(client, "←");
+            return new Vector2d(back.getX() + 5, back.getY() + 5);
+        });
+        if (!Files.isDirectory(packDir.resolve("outside"))) {
+            throw new AssertionError("Dragging the pack onto the back button did not move it out");
+        }
+        clickScreenButton(context, "←");
+        context.waitTicks(2);
+
         // Make a new folder
         clickScreenButton(context, "+");
         context.waitForScreen(FolderNameScreen.class);
@@ -277,6 +297,35 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         context.clickScreenButton("gui.done");
         context.clickScreenButton("gui.done");
         context.waitForScreen(TitleScreen.class);
+    }
+
+    /**
+     * Presses on a pack's name, moves the mouse in steps and releases it over the target.
+     */
+    private void dragPack(ClientGameTestContext context, String id, java.util.function.Function<Minecraft, Vector2d> target) {
+        context.runOnClient(client -> {
+            TransferableSelectionList.Entry entry = getAvailableList(client).children().stream().filter(e -> e.getPackId().equals(id)).findFirst()
+                    .orElseThrow(() -> new AssertionError("Could not find pack " + id));
+            double x = entry.getContentX() + 60;
+            double y = entry.getContentY() + 10;
+            Vector2d to = target.apply(client);
+            MouseButtonInfo left = new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0);
+            client.gui.screen().mouseClicked(new MouseButtonEvent(x, y, left), false);
+            for (int step = 1; step <= 4; step++) {
+                double sx = x + (to.x - x) * step / 4;
+                double sy = y + (to.y - y) * step / 4;
+                client.gui.screen().mouseDragged(new MouseButtonEvent(sx, sy, left), (to.x - x) / 4, (to.y - y) / 4);
+            }
+            client.gui.screen().mouseReleased(new MouseButtonEvent(to.x, to.y, left));
+        });
+        context.waitTicks(2);
+    }
+
+    private static AbstractWidget findButton(Minecraft client, String text) {
+        return ((ScreenAccessor) client.gui.screen()).getRenderables().stream()
+                .filter(AbstractWidget.class::isInstance).map(AbstractWidget.class::cast)
+                .filter(widget -> text.equals(widget.getMessage().getString()))
+                .findAny().orElseThrow(() -> new AssertionError("Could not find button " + text));
     }
 
     private static void writePack(Path dir) {

@@ -75,6 +75,13 @@ public final class FolderToolbar {
     }
 
     /**
+     * Whether a point is over the back button, where dragged entries go to the parent folder.
+     */
+    public boolean isOverBack(double x, double y) {
+        return back.active && back.isMouseOver(x, y) && !target.isRoot().getAsBoolean();
+    }
+
+    /**
      * Updates which buttons can be pressed. Called whenever the selection or the folder changes.
      */
     public void update() {

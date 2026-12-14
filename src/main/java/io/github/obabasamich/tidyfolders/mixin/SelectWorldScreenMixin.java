@@ -3,6 +3,12 @@ package io.github.obabasamich.tidyfolders.mixin;
 import io.github.obabasamich.tidyfolders.TidyFolders;
 import io.github.obabasamich.tidyfolders.gui.AbstractEntry;
 import io.github.obabasamich.tidyfolders.gui.FolderToolbar;
+import io.github.obabasamich.tidyfolders.gui.FolderDrag;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.input.MouseButtonEvent;
+import com.mojang.blaze3d.platform.InputConstants;
+
 import io.github.obabasamich.tidyfolders.gui.AbstractSingleplayerEntry;
 import io.github.obabasamich.tidyfolders.gui.SingleplayerFolderEntry;
 import io.github.obabasamich.tidyfolders.gui.screen.AbstractEditEntryScreen;
@@ -66,6 +72,8 @@ public abstract class SelectWorldScreenMixin extends Screen {
      */
     @Unique
     private FolderToolbar tidyfolders_toolbar;
+    @Unique
+    private final FolderDrag tidyfolders_drag = new FolderDrag();
     /**
      * The path of the {@link io.github.obabasamich.tidyfolders.mixin.WorldSelectionListMixin#tidyfolders_currentFolder currentFolder}.
      * <p>
@@ -309,5 +317,60 @@ public abstract class SelectWorldScreenMixin extends Screen {
     @Override
     public boolean shouldCloseOnEsc() {
         return list.tidyfolders_isRootFolder();
+    }
+
+    /**
+     * Starts dragging a world, folder, section or separator by its name.
+     */
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && list != null && tidyfolders_toolbar != null && searchBox.getValue().isEmpty()) {
+            tidyfolders_drag.press(list, event.x(), event.y(),
+                    entry -> entry instanceof WorldSelectionList.WorldListEntry || entry instanceof AbstractSingleplayerEntry,
+                    SelectWorldScreenMixin::tidyfolders_label);
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        return tidyfolders_drag.drag(event.x(), event.y()) || super.mouseDragged(event, dx, dy);
+    }
+
+    /**
+     * Drops a dragged entry into a folder, or into the parent folder on the back button.
+     */
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (list != null && tidyfolders_toolbar != null && tidyfolders_drag.release(list, event.x(), event.y(), SingleplayerFolderEntry.class::isInstance,
+                (entry, folder) -> {
+                    list.setSelected((WorldSelectionList.Entry) entry);
+                    ((SingleplayerFolderEntry) folder).getButtonMoveInto().onPress(event);
+                },
+                tidyfolders_toolbar.isOverBack(event.x(), event.y()),
+                entry -> {
+                    list.setSelected((WorldSelectionList.Entry) entry);
+                    tidyfolders_moveSelectedBack();
+                })) {
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        if (list != null) {
+            tidyfolders_drag.render(graphics, list, mouseX, mouseY, SingleplayerFolderEntry.class::isInstance);
+        }
+    }
+
+    @Unique
+    private static Component tidyfolders_label(ObjectSelectionList.Entry<?> entry) {
+        return switch (entry) {
+            case WorldSelectionList.WorldListEntry world -> Component.literal(((WorldSelectionListMixin.WorldEntryAccessor) world).getSummary().getLevelName());
+            case AbstractEntry<?, ?> other -> Component.literal(other.getName());
+            default -> Component.empty();
+        };
     }
 }

@@ -7,6 +7,13 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import io.github.obabasamich.tidyfolders.gui.FolderStyle;
 import io.github.obabasamich.tidyfolders.gui.FolderToolbar;
+import io.github.obabasamich.tidyfolders.gui.FolderDrag;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.input.MouseButtonEvent;
+import com.mojang.blaze3d.platform.InputConstants;
+import io.github.obabasamich.tidyfolders.pack.PackFolderEntry;
+
 import io.github.obabasamich.tidyfolders.gui.screen.FolderNameScreen;
 import io.github.obabasamich.tidyfolders.pack.PackFolderScreen;
 import io.github.obabasamich.tidyfolders.pack.PackFolders;
@@ -58,6 +65,8 @@ public abstract class PackSelectionScreenMixin extends Screen implements PackFol
     private @Nullable Component tidyfolders$hintText;
     @Unique
     private @Nullable FolderToolbar tidyfolders$toolbar;
+    @Unique
+    private final FolderDrag tidyfolders$drag = new FolderDrag();
 
     protected PackSelectionScreenMixin(Component title) {
         super(title);
@@ -163,5 +172,52 @@ public abstract class PackSelectionScreenMixin extends Screen implements PackFol
             return true;
         }
         return super.keyPressed(event);
+    }
+
+    /**
+     * Starts dragging a pack or folder of the available list by its name. Enabled packs can't be dragged.
+     */
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        TransferableSelectionList available = ((PackSelectionScreenAccessor) this).tidyfolders$getAvailablePackList();
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && available != null && this.tidyfolders$toolbar != null && (this.search == null || this.search.getValue().isBlank())) {
+            PackSelectionScreen screen = (PackSelectionScreen) (Object) this;
+            this.tidyfolders$drag.press(available, event.x(), event.y(),
+                    entry -> entry instanceof TransferableSelectionList.Entry listEntry && PackFolders.fileOf(screen, listEntry) != null,
+                    entry -> entry instanceof TransferableSelectionList.Entry listEntry && PackFolders.fileOf(screen, listEntry) instanceof Path file
+                            ? Component.literal(file.getFileName().toString()) : Component.empty());
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        return this.tidyfolders$drag.drag(event.x(), event.y()) || super.mouseDragged(event, dx, dy);
+    }
+
+    /**
+     * Drops a dragged pack or folder into a folder, or into the parent folder on the back button. The files are moved
+     * and never replace anything.
+     */
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        TransferableSelectionList available = ((PackSelectionScreenAccessor) this).tidyfolders$getAvailablePackList();
+        PackSelectionScreen screen = (PackSelectionScreen) (Object) this;
+        if (available != null && this.tidyfolders$toolbar != null && this.tidyfolders$drag.release(available, event.x(), event.y(), PackFolderEntry.class::isInstance,
+                (entry, folder) -> PackFolders.moveEntry(screen, (TransferableSelectionList.Entry) entry, ((PackFolderEntry) folder).getFolder()),
+                this.tidyfolders$toolbar.isOverBack(event.x(), event.y()),
+                entry -> PackFolders.moveEntry(screen, (TransferableSelectionList.Entry) entry, PackFolders.parent(this.tidyfolders$folder)))) {
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        TransferableSelectionList available = ((PackSelectionScreenAccessor) this).tidyfolders$getAvailablePackList();
+        if (available != null) {
+            this.tidyfolders$drag.render(graphics, available, mouseX, mouseY, PackFolderEntry.class::isInstance);
+        }
     }
 }

@@ -3,6 +3,12 @@ package io.github.obabasamich.tidyfolders.mixin;
 import io.github.obabasamich.tidyfolders.compatibility.Compatibility;
 import io.github.obabasamich.tidyfolders.gui.AbstractEntry;
 import io.github.obabasamich.tidyfolders.gui.FolderToolbar;
+import io.github.obabasamich.tidyfolders.gui.FolderDrag;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.ObjectSelectionList;
+import net.minecraft.client.input.MouseButtonEvent;
+import com.mojang.blaze3d.platform.InputConstants;
+
 import io.github.obabasamich.tidyfolders.gui.AbstractMultiplayerEntry;
 import io.github.obabasamich.tidyfolders.gui.MultiplayerFolderEntry;
 import io.github.obabasamich.tidyfolders.gui.screen.MultiplayerEditEntryScreen;
@@ -65,6 +71,8 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
      */
     @Unique
     private FolderToolbar tidyfolders_toolbar;
+    @Unique
+    private final FolderDrag tidyfolders_drag = new FolderDrag();
     /**
      * The path of the {@link io.github.obabasamich.tidyfolders.mixin.ServerSelectionListMixin#tidyfolders_currentFolder currentFolder}.
      * <p>
@@ -351,5 +359,55 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     @Override
     public boolean shouldCloseOnEsc() {
         return serverSelectionList.tidyfolders_isRootFolder();
+    }
+
+    /**
+     * Starts dragging a server, folder, section or separator by its name.
+     */
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && !preventMultiplayerFeatures && tidyfolders_toolbar != null) {
+            tidyfolders_drag.press(serverSelectionList, event.x(), event.y(),
+                    entry -> entry instanceof ServerSelectionList.OnlineServerEntry || entry instanceof AbstractMultiplayerEntry,
+                    entry -> switch (entry) {
+                        case ServerSelectionList.OnlineServerEntry server -> Component.literal(server.getServerData().name);
+                        case AbstractEntry<?, ?> other -> Component.literal(other.getName());
+                        default -> Component.empty();
+                    });
+        }
+        return super.mouseClicked(event, doubleClick);
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        return tidyfolders_drag.drag(event.x(), event.y()) || super.mouseDragged(event, dx, dy);
+    }
+
+    /**
+     * Drops a dragged entry into a folder, or into the parent folder on the back button.
+     */
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (tidyfolders_toolbar != null && tidyfolders_drag.release(serverSelectionList, event.x(), event.y(), MultiplayerFolderEntry.class::isInstance,
+                (entry, folder) -> {
+                    serverSelectionList.setSelected((ServerSelectionList.Entry) entry);
+                    ((MultiplayerFolderEntry) folder).getButtonMoveInto().onPress(event);
+                },
+                tidyfolders_toolbar.isOverBack(event.x(), event.y()),
+                entry -> {
+                    serverSelectionList.setSelected((ServerSelectionList.Entry) entry);
+                    tidyfolders_moveSelectedBack(serverSelectionList);
+                })) {
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+        super.extractRenderState(graphics, mouseX, mouseY, a);
+        if (serverSelectionList != null) {
+            tidyfolders_drag.render(graphics, serverSelectionList, mouseX, mouseY, MultiplayerFolderEntry.class::isInstance);
+        }
     }
 }

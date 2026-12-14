@@ -23,6 +23,7 @@ replaces both, and Fabric refuses to start with them together.
 | Options icon | Button positions and the other options. |
 | `+` on a folder row | Move the selected entry into that folder. |
 | Arrow on the right half of a folder icon, double-click, Enter | Open the folder. |
+| Drag an entry by its name onto a folder | Move it into that folder. Dropped on `←`, it goes to the parent folder. |
 
 Folders can go inside folders on all three screens: select a folder and use `+` on another folder, or `←+`, to move
 it. A resource pack folder that holds enabled packs stays put, for the same reason as below.
@@ -36,7 +37,7 @@ are not moved, because moving a pack changes its id and the game would turn it o
   same files and format as Folders!, so existing folders show up as they were. The previous version is kept as
   `.dat_old`.
 - Resource pack folders are real folders in `resourcepacks/`, like Organize. Folder icons from `icon.png` or
-  `folder.json` keep working. Moving a pack never replaces a file that is already there.
+  `folder.json` keep working. Moving a pack (with the buttons or by dragging) moves the real file and never replaces a file that is already there.
 - Button positions are read from Folders!' `config/organizableplayscreens.json` the first time and saved to
   `config/tidyfolders.json`.
 
