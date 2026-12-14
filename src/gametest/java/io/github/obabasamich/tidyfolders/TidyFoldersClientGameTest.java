@@ -12,6 +12,8 @@ import net.fabricmc.fabric.mixin.client.gametest.gui.ScreenAccessor;
 import net.minecraft.Optionull;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import io.github.obabasamich.tidyfolders.pack.PackFolderScreen;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.screens.ConfirmScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -101,6 +103,24 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         clickListWidgetEntry(context, SingleplayerFolderEntry.class, 24);
         context.assertScreenshotEquals(TestScreenshotComparisonOptions.of("select-world-screen-folder-reopened").save());
 
+        // Search finds worlds and folders in every folder; opening a found folder clears the search
+        context.clickScreenButton("gui.back");
+        setSearch(context, "world");
+        context.runOnClient(client -> assertFound(getListWidget(client), WorldSelectionList.WorldListEntry.class, 1, SingleplayerFolderEntry.class, 0));
+        setSearch(context, "folder");
+        context.runOnClient(client -> assertFound(getListWidget(client), WorldSelectionList.WorldListEntry.class, 0, SingleplayerFolderEntry.class, 2));
+        context.assertScreenshotEquals(TestScreenshotComparisonOptions.of("select-world-screen-search").save());
+        context.runOnClient(client -> {
+            WorldSelectionList list = (WorldSelectionList) getListWidget(client);
+            SingleplayerFolderEntry inner = getListWidgetEntry(list, SingleplayerFolderEntry.class, 1);
+            inner.entrySelectionConfirmed(list);
+            if (!getSearchBox(client).getValue().isEmpty() || list.tidyfolders_getCurrentFolder() != inner) {
+                throw new AssertionError("Opening a found folder didn't open it");
+            }
+        });
+        context.waitTick();
+        context.clickScreenButton("gui.back");
+
         // Delete the folder and assert the select world screen root again
         context.clickScreenButton("gui.back");
         clickListWidgetEntry(context, SingleplayerFolderEntry.class, 33);
@@ -173,6 +193,29 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         clickListWidgetEntry(context, MultiplayerFolderEntry.class, 24);
         context.assertScreenshotEquals(TestScreenshotComparisonOptions.of("multiplayer-screen-folder-reopened").save());
 
+        // Search finds servers by name or address and folders, in every folder, without the LAN list
+        context.clickScreenButton("gui.back");
+        setSearch(context, "minecraft serv");
+        context.runOnClient(client -> assertFound(getListWidget(client), ServerSelectionList.OnlineServerEntry.class, 1, MultiplayerFolderEntry.class, 0));
+        setSearch(context, "folder");
+        context.runOnClient(client -> {
+            assertFound(getListWidget(client), ServerSelectionList.OnlineServerEntry.class, 0, MultiplayerFolderEntry.class, 2);
+            if (getListWidget(client).children().stream().anyMatch(ServerSelectionList.LANHeader.class::isInstance)) {
+                throw new AssertionError("The LAN list shows while searching");
+            }
+        });
+        context.assertScreenshotEquals(TestScreenshotComparisonOptions.of("multiplayer-screen-search").save());
+        context.runOnClient(client -> {
+            ServerSelectionList list = (ServerSelectionList) getListWidget(client);
+            MultiplayerFolderEntry inner = getListWidgetEntry(list, MultiplayerFolderEntry.class, 1);
+            list.tidyfolders_setCurrentFolder(inner);
+            if (!getSearchBox(client).getValue().isEmpty() || list.tidyfolders_getCurrentFolder() != inner) {
+                throw new AssertionError("Opening a found folder didn't open it");
+            }
+        });
+        context.waitTick();
+        context.clickScreenButton("gui.back");
+
         // Delete the folder and assert the multiplayer screen root again
         context.clickScreenButton("gui.back");
         clickListWidgetEntry(context, MultiplayerFolderEntry.class, 33);
@@ -239,6 +282,19 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         }
 
         // Back to the root
+        clickScreenButton(context, "←");
+        context.waitTicks(2);
+
+        // Search finds packs in every folder and folders by name; opening a found folder clears the search
+        setSearch(context, "faith");
+        context.runOnClient(client -> getPackFolder(client, "Faithful"));
+        context.runOnClient(client -> {
+            PackFolders.open((PackSelectionScreen) client.gui.screen(), "Faithful");
+            if (!getSearchBox(client).getValue().isEmpty() || !"Faithful".equals(((PackFolderScreen) client.gui.screen()).tidyfolders$getFolder())) {
+                throw new AssertionError("Opening a found pack folder didn't open it");
+            }
+        });
+        context.waitTicks(2);
         clickScreenButton(context, "←");
         context.waitTicks(2);
 
@@ -353,6 +409,24 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
             client.gui.screen().mouseReleased(new MouseButtonEvent(to.x, to.y, left));
         });
         context.waitTicks(2);
+    }
+
+    private static EditBox getSearchBox(Minecraft client) {
+        return ((ScreenAccessor) client.gui.screen()).getRenderables().stream().filter(EditBox.class::isInstance).map(EditBox.class::cast)
+                .findFirst().orElseThrow(() -> new AssertionError("No search box"));
+    }
+
+    private static void setSearch(ClientGameTestContext context, String text) {
+        context.runOnClient(client -> getSearchBox(client).setValue(text));
+        context.waitTick();
+    }
+
+    private static void assertFound(ObjectSelectionList<?> list, Class<?> itemClass, int items, Class<?> folderClass, int folders) {
+        long foundItems = list.children().stream().filter(itemClass::isInstance).count();
+        long foundFolders = list.children().stream().filter(folderClass::isInstance).count();
+        if (foundItems != items || foundFolders != folders) {
+            throw new AssertionError("Search found " + foundItems + " items and " + foundFolders + " folders, expected " + items + " and " + folders);
+        }
     }
 
     private static AbstractWidget findButton(Minecraft client, String text) {

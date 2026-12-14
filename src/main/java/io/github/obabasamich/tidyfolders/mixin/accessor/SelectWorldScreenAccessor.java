@@ -1,5 +1,6 @@
 package io.github.obabasamich.tidyfolders.mixin.accessor;
 
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldSelectionList;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,4 +14,7 @@ public interface SelectWorldScreenAccessor {
 
     @Invoker
     void invokeRepositionElements();
+
+    @Accessor
+    EditBox getSearchBox();
 }

@@ -20,6 +20,8 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.StringWidget;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.layouts.LinearLayout;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -54,6 +56,9 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     protected ServerSelectionList serverSelectionList;
     @Shadow
     private Button joinButton;
+
+    @Shadow
+    protected abstract void onSelectedChange();
     @Shadow
     private Button editButton;
     @Shadow
@@ -80,6 +85,11 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
      */
     @Unique
     private StringWidget tidyfolders_pathWidget;
+    /**
+     * Searches servers and folders in every folder, like the world screen's search box.
+     */
+    @Unique
+    private @Nullable EditBox tidyfolders_searchBox;
     /**
      * A folder entry to store the folder that is currently being created.
      */
@@ -116,6 +126,13 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
         if (tidyfolders_pathWidget == null) tidyfolders_pathWidget = new StringWidget(Component.empty(), font);
         headerLayout.addChild(tidyfolders_pathWidget);
         headerLayout.addChild(new StringWidget(component, font));
+        // Same size and place as the world screen's search box; the text stays when the window is resized
+        String search = tidyfolders_searchBox == null ? "" : tidyfolders_searchBox.getValue();
+        tidyfolders_searchBox = new EditBox(font, 200, 20, Component.translatable("tidyfolders:server.search"));
+        tidyfolders_searchBox.setHint(Component.translatable("tidyfolders:server.search").withStyle(ChatFormatting.DARK_GRAY));
+        tidyfolders_searchBox.setValue(search);
+        headerLayout.addChild(tidyfolders_searchBox);
+        layout.setHeaderHeight(8 + 9 + 4 + 9 + 4 + 20 + 4);
     }
 
     /**
@@ -133,6 +150,12 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
         }
 
         serverListWidget.tidyfolders_setPathWidget(tidyfolders_pathWidget);
+        serverListWidget.tidyfolders_setSearchBox(tidyfolders_searchBox);
+        tidyfolders_searchBox.setResponder(_ -> {
+            serverListWidget.setSelected(null);
+            serverListWidget.tidyfolders_refresh();
+            onSelectedChange();
+        });
         original.call(serverListWidget, servers);
         serverListWidget.tidyfolders_loadFile();
 
@@ -149,7 +172,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
                         minecraft.gui.setScreen(new MultiplayerEditEntryScreen(this, this::tidyfolders_editEntry, entry));
                     }
                 },
-                () -> false), this::addRenderableWidget);
+                serverListWidget::tidyfolders_isSearching), this::addRenderableWidget);
     }
 
     @Unique
@@ -339,6 +362,19 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
         }
         tidyfolders_buttonCancel.setMessage(serverSelectionList.tidyfolders_isRootFolder() ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK);
         tidyfolders_toolbar.update();
+        if (serverSelectionList.tidyfolders_isSearching()) {
+            // Folders found by search can only be opened: moving, editing and deleting work in the open folder
+            for (ServerSelectionList.Entry entry : serverSelectionList.children()) {
+                if (entry instanceof MultiplayerFolderEntry folderEntry) {
+                    folderEntry.getButtonMoveInto().active = false;
+                }
+            }
+            if (selectedEntry instanceof AbstractEntry<?, ?>) {
+                editButton.active = false;
+                deleteButton.active = false;
+            }
+            return;
+        }
         for (ServerSelectionList.Entry entry : serverSelectionList.tidyfolders_getCurrentEntries()) {
             if (entry instanceof MultiplayerFolderEntry folderEntry) {
                 folderEntry.updateButtonStates(selectedEntry);
@@ -372,7 +408,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && !preventMultiplayerFeatures && tidyfolders_toolbar != null) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && !preventMultiplayerFeatures && tidyfolders_toolbar != null && !serverSelectionList.tidyfolders_isSearching()) {
             tidyfolders_drag.press(serverSelectionList, event.x(), event.y(),
                     entry -> entry instanceof ServerSelectionList.OnlineServerEntry || entry instanceof AbstractMultiplayerEntry,
                     entry -> switch (entry) {

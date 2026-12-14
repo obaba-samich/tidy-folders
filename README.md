@@ -32,6 +32,13 @@ it. A resource pack folder that holds enabled packs stays put, for the same reas
 Resource packs also keep Organize's shift-click on a folder icon to enable or disable every pack inside it. Enabled packs
 are not moved, because moving a pack changes its id and the game would turn it off.
 
+## Search
+
+The search box looks through every folder, not only the open one. It finds worlds by name, servers by name or address
+(the multiplayer screen gets a search box of its own), packs like vanilla does, and folders by name on all three
+screens. Opening a found folder clears the search and shows that folder. Found folders can only be opened: moving,
+editing and deleting happen inside the open folder, so they wait until the search is cleared.
+
 ## Folder rows
 
 Every folder shows how many things are directly inside it (packs, worlds or servers, and folders), with the details and

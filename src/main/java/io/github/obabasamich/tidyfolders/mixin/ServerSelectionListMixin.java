@@ -13,6 +13,9 @@ import io.github.obabasamich.tidyfolders.mixin.accessor.JoinMultiplayerScreenAcc
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.StringWidget;
+import org.jspecify.annotations.Nullable;
+import java.util.Locale;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.FaviconTexture;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
@@ -79,6 +82,8 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
     @SuppressWarnings("JavadocReference")
     @Unique
     private StringWidget tidyfolders_pathWidget;
+    @Unique
+    private @Nullable EditBox tidyfolders_searchBox;
 
     public ServerSelectionListMixin(Minecraft minecraftClient, int i, int j, int k, int l) {
         super(minecraftClient, i, j, k, l);
@@ -111,6 +116,10 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
     public void tidyfolders_setCurrentFolder(@NotNull MultiplayerFolderEntry folderEntry) {
         tidyfolders_currentFolder = folderEntry;
         setSelected(null);
+        // Opening a folder found by search shows the folder itself
+        if (tidyfolders_isSearching()) {
+            tidyfolders_searchBox.setValue("");
+        }
         refreshEntries();
     }
 
@@ -258,6 +267,9 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
      */
     @Override
     public void tidyfolders_swapEntries(int i, int j) {
+        if (tidyfolders_isSearching()) {
+            return;
+        }
         Collections.swap(tidyfolders_currentFolder.getEntries(), i, j);
         tidyfolders_updateAndSave();
         setSelected(children().get(j));
@@ -273,9 +285,16 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
             return;
         }
         clearEntries();
-        tidyfolders_currentFolder.getEntries().forEach(this::addEntry);
-        addEntry(lanHeader);
-        networkServers.forEach(this::addEntry);
+        if (tidyfolders_isSearching()) {
+            String search = tidyfolders_searchBox.getValue().strip().toLowerCase(Locale.ROOT);
+            List<ServerSelectionList.Entry> servers = new ArrayList<>();
+            tidyfolders_addFound(tidyfolders_rootFolder, search, servers);
+            servers.forEach(this::addEntry);
+        } else {
+            tidyfolders_currentFolder.getEntries().forEach(this::addEntry);
+            addEntry(lanHeader);
+            networkServers.forEach(this::addEntry);
+        }
         if (getSelected() == null) {
             setScrollAmount(0);
         }
@@ -284,10 +303,49 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
     }
 
     /**
+     * Adds the folders found in {@code folder} and every folder inside it, and collects the servers found in
+     * {@code servers}, so folders come first like in the world search.
+     */
+    @Unique
+    private void tidyfolders_addFound(MultiplayerFolderEntry folder, String search, List<ServerSelectionList.Entry> servers) {
+        for (ServerSelectionList.Entry entry : folder.getEntries()) {
+            if (entry instanceof MultiplayerFolderEntry inner) {
+                if (inner.getName().toLowerCase(Locale.ROOT).contains(search)) {
+                    addEntry(inner);
+                }
+                tidyfolders_addFound(inner, search, servers);
+            } else if (entry instanceof ServerSelectionList.OnlineServerEntry server
+                    && (server.getServerData().name.toLowerCase(Locale.ROOT).contains(search) || server.getServerData().ip.toLowerCase(Locale.ROOT).contains(search))) {
+                servers.add(server);
+            }
+        }
+    }
+
+    @Override
+    public void tidyfolders_setSearchBox(EditBox searchBox) {
+        tidyfolders_searchBox = searchBox;
+    }
+
+    @Override
+    public void tidyfolders_refresh() {
+        refreshEntries();
+    }
+
+    @Override
+    public boolean tidyfolders_isSearching() {
+        return tidyfolders_searchBox != null && !tidyfolders_searchBox.getValue().isBlank();
+    }
+
+    /**
      * Updates the path of {@link #tidyfolders_currentFolder currentFolder}.
      */
     @Unique
     private void tidyfolders_updateCurrentPath() {
+        if (tidyfolders_isSearching()) {
+            tidyfolders_pathWidget.setMessage(Component.translatable("debug.options.search").withColor(0xFFA0A0A0));
+            ((JoinMultiplayerScreenAccessor) screen).getLayout().arrangeElements();
+            return;
+        }
         List<String> path = new ArrayList<>();
         MultiplayerFolderEntry folder = tidyfolders_currentFolder;
         while (folder.getParent() != null) {

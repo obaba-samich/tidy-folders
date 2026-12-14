@@ -125,6 +125,10 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
     public void tidyfolders_setCurrentFolder(@NotNull SingleplayerFolderEntry folderEntry) {
         tidyfolders_currentFolder = folderEntry;
         setSelected(null);
+        // Opening a folder found by search shows the folder itself
+        if (filter != null && !filter.isEmpty()) {
+            ((SelectWorldScreenAccessor) screen).getSearchBox().setValue("");
+        }
         tidyfolders_updateEntries();
     }
 
@@ -354,6 +358,9 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
      */
     @Override
     public void tidyfolders_swapEntries(int i, int j) {
+        if (filter != null && !filter.isEmpty()) {
+            return;
+        }
         Collections.swap(tidyfolders_currentFolder.getNonWorldEntries(), i, j);
         tidyfolders_updateAndSave();
         setSelected(children().get(j));
@@ -389,6 +396,8 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
             tidyfolders_currentFolder.getWorldEntries().forEach(this::addEntry);
         } else {
             search = search.toLowerCase(Locale.ROOT);
+            // Folders in every folder whose name holds the search, then the worlds that match
+            tidyfolders_addFoundFolders(tidyfolders_rootFolder, search);
             for (WorldSelectionList.WorldListEntry entry : tidyfolders_worlds.keySet()) {
                 if (filterAccepts(search, ((WorldEntryAccessor) entry).getSummary())) {
                     addEntry(entry);
@@ -402,8 +411,28 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
             setSelected(selected);
             scrollToEntry(selected);
         }
+        // Buttons follow the search: found folders can only be opened. Not while the screen is still being built.
+        if (!search.equals(tidyfolders_lastSearch)) {
+            tidyfolders_lastSearch = search;
+            ((SelectWorldScreen) screen).updateButtonStatus(getSelected() instanceof WorldSelectionList.WorldListEntry world ? ((WorldEntryAccessor) world).getSummary() : null);
+        }
         tidyfolders_updateCurrentPath(search);
         notifyListUpdated();
+    }
+
+    @Unique
+    private String tidyfolders_lastSearch = "";
+
+    @Unique
+    private void tidyfolders_addFoundFolders(SingleplayerFolderEntry folder, String search) {
+        for (AbstractSingleplayerEntry entry : folder.getNonWorldEntries()) {
+            if (entry instanceof SingleplayerFolderEntry inner) {
+                if (inner.getName().toLowerCase(Locale.ROOT).contains(search)) {
+                    addEntry(inner);
+                }
+                tidyfolders_addFoundFolders(inner, search);
+            }
+        }
     }
 
     /**

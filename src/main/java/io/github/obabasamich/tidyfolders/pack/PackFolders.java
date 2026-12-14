@@ -5,6 +5,7 @@ import io.github.obabasamich.tidyfolders.mixin.accessor.AbstractSelectionListAcc
 import io.github.obabasamich.tidyfolders.mixin.pack.PackSelectionScreenAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.layouts.LayoutElement;
 import net.minecraft.client.gui.screens.packs.PackSelectionModel;
 import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
@@ -15,6 +16,7 @@ import net.minecraft.server.packs.PackLocationInfo;
 import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
+import java.util.Locale;
 import java.nio.file.DirectoryStream;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
@@ -105,8 +107,15 @@ public final class PackFolders {
     // Shows the packs of the open folder in the available list, with its subfolders above them
     public static void show(PackSelectionScreen screen, TransferableSelectionList list, String search, Stream<PackSelectionModel.Entry> entries, Consumer<Stream<PackSelectionModel.Entry>> update) {
         PackSelectionScreenAccessor accessor = (PackSelectionScreenAccessor) screen;
-        if (list != accessor.tidyfolders$getAvailablePackList() || !search.isBlank() || !isResourcePackDirectory(accessor.tidyfolders$getPackDir())) {
+        if (list != accessor.tidyfolders$getAvailablePackList() || !isResourcePackDirectory(accessor.tidyfolders$getPackDir())) {
             update.accept(entries);
+            return;
+        }
+        if (!search.isBlank()) {
+            // Search finds packs in every folder (vanilla already matched them) and folders by name
+            List<PackSelectionModel.Entry> found = entries.toList();
+            update.accept(found.stream());
+            showFoundFolders(screen, list, search, Stream.concat(found.stream(), accessor.tidyfolders$getModel().getSelected()).toList());
             return;
         }
         String folder = ((PackFolderScreen) screen).tidyfolders$getFolder();
@@ -141,6 +150,36 @@ public final class PackFolders {
             String path = join(folder, subfolder.getKey());
             Identifier icon = PackFolderIcons.get(packDir.resolve(path));
             PackFolderEntry entry = new PackFolderEntry(list, screen, path, subfolder.getKey(), icon, PackFolderMeta.color(packDir.resolve(path)), subfolder.getValue(), countFolders(packDir.resolve(path)));
+            entry.setHeight(ENTRY_HEIGHT);
+            rows.add(index++, entry);
+        }
+        ((AbstractSelectionListAccessor) list).tidyfolders$repositionEntries();
+        list.refreshScrollAmount();
+    }
+
+    /**
+     * Adds every folder whose name holds the search text above the found packs, nested folders included.
+     */
+    private static void showFoundFolders(PackSelectionScreen screen, TransferableSelectionList list, String search, List<PackSelectionModel.Entry> packs) {
+        Path packDir = ((PackSelectionScreenAccessor) screen).tidyfolders$getPackDir();
+        String needle = search.strip().toLowerCase(Locale.ROOT);
+        List<String> found = new ArrayList<>();
+        // Only goes through folders, never into packs
+        discover(packDir, dir -> {
+            if (dir.getFileName().toString().toLowerCase(Locale.ROOT).contains(needle)) {
+                found.add(packDir.relativize(dir).toString().replace(dir.getFileSystem().getSeparator(), "/"));
+            }
+        });
+        found.sort(NAME_ORDER);
+        List<LayoutElement> rows = ((AbstractSelectionListAccessor) list).tidyfolders$getChildren();
+        int index = 1;
+        for (String path : found) {
+            List<PackSelectionModel.Entry> inside = packs.stream().filter(pack -> {
+                String packFolder = folderOf(pack);
+                return packFolder.equals(path) || packFolder.startsWith(path + "/");
+            }).toList();
+            Path dir = packDir.resolve(path);
+            PackFolderEntry entry = new PackFolderEntry(list, screen, path, childName(path, parent(path)), PackFolderIcons.get(dir), PackFolderMeta.color(dir), inside, countFolders(dir));
             entry.setHeight(ENTRY_HEIGHT);
             rows.add(index++, entry);
         }
@@ -197,6 +236,11 @@ public final class PackFolders {
     public static void open(PackSelectionScreen screen, String folder) {
         ((PackFolderScreen) screen).tidyfolders$setFolder(folder);
         PackSelectionScreenAccessor accessor = (PackSelectionScreenAccessor) screen;
+        // Opening a folder found by search shows the folder itself
+        EditBox search = accessor.tidyfolders$getSearch();
+        if (search != null && !search.getValue().isEmpty()) {
+            search.setValue("");
+        }
         accessor.tidyfolders$populateLists(null);
         TransferableSelectionList available = accessor.tidyfolders$getAvailablePackList();
         if (available != null) {

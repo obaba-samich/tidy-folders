@@ -292,6 +292,19 @@ public abstract class SelectWorldScreenMixin extends Screen {
         }
         tidyfolders_toolbar.update();
         tidyfolders_buttonCancel.setMessage(list.tidyfolders_isRootFolder() ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK);
+        if (!searchBox.getValue().isEmpty()) {
+            // Folders found by search can only be opened: moving, editing and deleting work in the open folder
+            for (WorldSelectionList.Entry entry : list.children()) {
+                if (entry instanceof SingleplayerFolderEntry folder) {
+                    folder.getButtonMoveInto().active = false;
+                }
+            }
+            if (selectedEntry instanceof AbstractEntry<?, ?>) {
+                editButton.active = false;
+                deleteButton.active = false;
+            }
+            return;
+        }
         for (AbstractSingleplayerEntry nonWorldEntry : list.tidyfolders_getCurrentNonWorldEntries()) {
             nonWorldEntry.updateButtonStates(selectedEntry);
         }

@@ -58,5 +58,6 @@
     "tidyfolders:color.gray": "Gray",
     "tidyfolders:pack.deleteFolder": "Delete Folder",
     "tidyfolders:pack.deleteFolderWarning": "'%s' will be deleted.\nThe packs and folders inside are moved to the folder above, its icon and folder.json are deleted.",
-    "tidyfolders:pack.folderFailed": "Couldn't change the folder: a name is taken, it holds enabled packs, or the files couldn't be written"
+    "tidyfolders:pack.folderFailed": "Couldn't change the folder: a name is taken, it holds enabled packs, or the files couldn't be written",
+    "tidyfolders:server.search": "Search for servers and folders"
 }

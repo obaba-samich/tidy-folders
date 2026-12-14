@@ -1,6 +1,7 @@
 package io.github.obabasamich.tidyfolders.gui;
 
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 
 import java.util.List;
@@ -29,6 +30,18 @@ public interface MultiplayerServerListWidgetAccessor {
     default boolean tidyfolders_isRootFolder() {return false;}
 
     default void tidyfolders_setPathWidget(StringWidget pathWidget) {}
+
+    /**
+     * The search box in the header. Servers are found by name or address, folders by name, in every folder.
+     */
+    default void tidyfolders_setSearchBox(EditBox searchBox) {}
+
+    default boolean tidyfolders_isSearching() {return false;}
+
+    /**
+     * Shows the entries again without saving, for a new search.
+     */
+    default void tidyfolders_refresh() {}
 
     /**
      * Sets {@link io.github.obabasamich.tidyfolders.mixin.ServerSelectionListMixin#tidyfolders_currentFolder currentFolder} and updates the displayed entries.
