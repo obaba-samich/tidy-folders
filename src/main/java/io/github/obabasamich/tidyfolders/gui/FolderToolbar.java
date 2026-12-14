@@ -1,0 +1,86 @@
+package io.github.obabasamich.tidyfolders.gui;
+
+import io.github.obabasamich.tidyfolders.TidyFolders;
+import io.github.obabasamich.tidyfolders.gui.screen.TidyFoldersOptionsScreen;
+import io.github.obabasamich.tidyfolders.option.TidyFoldersOptions;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.SpriteIconButton;
+import net.minecraft.client.gui.components.WidgetSprites;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+
+/**
+ * The folder buttons every screen gets, in the same places: back (←), move the selected entry out of the folder (←+),
+ * new folder (+) and options. The screen says what they do through {@link Target}.
+ */
+public final class FolderToolbar {
+    /**
+     * What the buttons do on one screen.
+     *
+     * @param openParent          opens the parent folder, false in the root folder
+     * @param closeScreen         leaves the screen, used by the back button in the root folder
+     * @param isRoot              whether the root folder is open
+     * @param canMoveSelectedBack whether something is selected that can be moved to the parent folder
+     * @param moveSelectedBack    moves the selected entry to the parent folder
+     * @param newFolder           asks for a new folder in the open folder
+     * @param isSearching         folders can't be changed while searching, the list then shows every folder at once
+     */
+    public record Target(BooleanSupplier openParent, Runnable closeScreen, BooleanSupplier isRoot, BooleanSupplier canMoveSelectedBack, Runnable moveSelectedBack, Runnable newFolder, BooleanSupplier isSearching) {
+    }
+
+    private final Target target;
+    private final Button back;
+    private final Button moveBack;
+    private final Button newFolder;
+    private final Button options;
+
+    public FolderToolbar(Screen screen, Target target, Consumer<AbstractWidget> add) {
+        this.target = target;
+        back = Button.builder(Component.nullToEmpty("←"), _ -> {
+            if (!target.openParent().getAsBoolean()) {
+                target.closeScreen().run();
+            }
+        }).size(20, 20).build();
+        moveBack = Button.builder(Component.nullToEmpty("←+"), _ -> {
+            if (!target.isRoot().getAsBoolean() && target.canMoveSelectedBack().getAsBoolean()) {
+                target.moveSelectedBack().run();
+            }
+        }).size(20, 20).tooltip(TidyFolders.MOVE_ENTRY_BACK_TOOLTIP).build();
+        newFolder = Button.builder(Component.nullToEmpty("+"), _ -> target.newFolder().run()).size(20, 20).build();
+        options = SpriteIconButton.builder(Component.translatable("tidyfolders:options.optionsButton"), _ -> Minecraft.getInstance().gui.setScreen(new TidyFoldersOptionsScreen(screen)), true)
+                .size(20, 20)
+                .sprite(new WidgetSprites(TidyFolders.OPTIONS_BUTTON_ENABLED, TidyFolders.OPTIONS_BUTTON_DISABLED, TidyFolders.OPTIONS_BUTTON_FOCUSED), 20, 20)
+                .build();
+        add.accept(back);
+        add.accept(moveBack);
+        add.accept(newFolder);
+        add.accept(options);
+        reposition();
+    }
+
+    /**
+     * Puts the buttons where the options say. Called when the screen is laid out again.
+     */
+    public void reposition() {
+        TidyFoldersOptions o = TidyFolders.getInstance().options;
+        back.setPosition(o.backButtonX.get(), o.backButtonY.get());
+        moveBack.setPosition(o.moveEntryBackButtonX.get(), o.moveEntryBackButtonY.get());
+        newFolder.setPosition(o.getValue(o.newFolderButtonX), o.newFolderButtonY.get());
+        options.setPosition(o.getValue(o.optionsButtonX), o.optionsButtonY.get());
+    }
+
+    /**
+     * Updates which buttons can be pressed. Called whenever the selection or the folder changes.
+     */
+    public void update() {
+        boolean notSearching = !target.isSearching().getAsBoolean();
+        back.active = notSearching;
+        moveBack.active = notSearching && !target.isRoot().getAsBoolean() && target.canMoveSelectedBack().getAsBoolean();
+        newFolder.active = notSearching;
+    }
+}

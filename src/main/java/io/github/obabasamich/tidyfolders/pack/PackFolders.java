@@ -1,0 +1,318 @@
+package io.github.obabasamich.tidyfolders.pack;
+
+import io.github.obabasamich.tidyfolders.TidyFolders;
+import io.github.obabasamich.tidyfolders.mixin.accessor.AbstractSelectionListAccessor;
+import io.github.obabasamich.tidyfolders.mixin.pack.PackSelectionScreenAccessor;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.layouts.LayoutElement;
+import net.minecraft.client.gui.screens.packs.PackSelectionModel;
+import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackLocationInfo;
+import org.jspecify.annotations.Nullable;
+
+import java.io.IOException;
+import java.nio.file.DirectoryStream;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.function.Consumer;
+import java.util.stream.Stream;
+
+/**
+ * Resource pack folders are real folders inside resourcepacks/. Packs in them get the folder path in their id,
+ * like file/Faithful/x.zip. Based on Organize by Creeperkatze (LGPL-3.0, relicensed here under GPL-3.0).
+ */
+public final class PackFolders {
+    private static final String FILE_PREFIX = "file/";
+    private static final int MAX_DEPTH = 8;
+    private static final int ENTRY_HEIGHT = 36;
+    private static final Comparator<String> NAME_ORDER = String.CASE_INSENSITIVE_ORDER.thenComparing(Comparator.naturalOrder());
+    private static final SystemToast.SystemToastId MOVE_FAILED = new SystemToast.SystemToastId();
+
+    private PackFolders() {
+    }
+
+    // Calls discover for every folder below root that isn't a pack itself
+    public static void discover(Path root, Consumer<Path> discover) {
+        discover(root, discover, 1);
+    }
+
+    private static void discover(Path folder, Consumer<Path> discover, int depth) {
+        if (depth > MAX_DEPTH) {
+            return;
+        }
+        try (DirectoryStream<Path> contents = Files.newDirectoryStream(folder)) {
+            for (Path content : contents) {
+                if (isFolder(content)) {
+                    discover.accept(content);
+                    discover(content, discover, depth + 1);
+                }
+            }
+        } catch (IOException e) {
+            TidyFolders.LOGGER.warn("Failed to list pack folders in {}", folder, e);
+        }
+    }
+
+    /**
+     * A folder is a directory that isn't a pack itself.
+     */
+    public static boolean isFolder(Path path) {
+        return Files.isDirectory(path, LinkOption.NOFOLLOW_LINKS) && !Files.exists(path.resolve("pack.mcmeta"));
+    }
+
+    // Calls watch for every folder vanilla doesn't watch, which is anything below the first level
+    public static void watchFolders(Path packDir, Consumer<Path> watch) {
+        if (!isResourcePackDirectory(packDir)) {
+            return;
+        }
+        discover(packDir, folder -> {
+            try (DirectoryStream<Path> contents = Files.newDirectoryStream(folder)) {
+                for (Path content : contents) {
+                    if (Files.isDirectory(content, LinkOption.NOFOLLOW_LINKS)) {
+                        watch.accept(content);
+                    }
+                }
+            } catch (IOException e) {
+                TidyFolders.LOGGER.warn("Failed to list pack folders in {}", folder, e);
+            }
+        });
+    }
+
+    // Data pack folders are left alone, like when discovering packs
+    public static boolean isResourcePackDirectory(Path path) {
+        Path resourcePacks = Minecraft.getInstance().getResourcePackDirectory();
+        return path.toAbsolutePath().normalize().equals(resourcePacks.toAbsolutePath().normalize());
+    }
+
+    public static PackLocationInfo locationInfo(PackLocationInfo info, Path root, Path content) {
+        String path = root.relativize(content).toString().replace('\\', '/');
+        if (path.equals(content.getFileName().toString())) {
+            return info;
+        }
+        return new PackLocationInfo(FILE_PREFIX + path, info.title(), info.source(), info.knownPackInfo());
+    }
+
+    // Shows the packs of the open folder in the available list, with its subfolders above them
+    public static void show(PackSelectionScreen screen, TransferableSelectionList list, String search, Stream<PackSelectionModel.Entry> entries, Consumer<Stream<PackSelectionModel.Entry>> update) {
+        PackSelectionScreenAccessor accessor = (PackSelectionScreenAccessor) screen;
+        if (list != accessor.tidyfolders$getAvailablePackList() || !search.isBlank() || !isResourcePackDirectory(accessor.tidyfolders$getPackDir())) {
+            update.accept(entries);
+            return;
+        }
+        String folder = ((PackFolderScreen) screen).tidyfolders$getFolder();
+        List<PackSelectionModel.Entry> available = entries.toList();
+        update.accept(available.stream().filter(pack -> folderOf(pack).equals(folder)));
+
+        // Every pack below each subfolder, in the order of the lists, so folders stay once all their packs are selected
+        List<PackSelectionModel.Entry> packs = Stream.concat(available.stream(), accessor.tidyfolders$getModel().getSelected()).toList();
+        Map<String, List<PackSelectionModel.Entry>> subfolders = new TreeMap<>(NAME_ORDER);
+        Path packDir = accessor.tidyfolders$getPackDir();
+        Path openDir = packDir.resolve(folder);
+        // Empty folders show up too, so a new folder can be filled
+        try (DirectoryStream<Path> contents = Files.newDirectoryStream(openDir)) {
+            for (Path content : contents) {
+                if (isFolder(content)) {
+                    subfolders.put(content.getFileName().toString(), new ArrayList<>());
+                }
+            }
+        } catch (IOException e) {
+            TidyFolders.LOGGER.warn("Failed to list pack folders in {}", openDir, e);
+        }
+        for (PackSelectionModel.Entry pack : packs) {
+            String packFolder = folderOf(pack);
+            if (isInside(packFolder, folder)) {
+                subfolders.computeIfAbsent(childName(packFolder, folder), name -> new ArrayList<>()).add(pack);
+            }
+        }
+        List<LayoutElement> rows = ((AbstractSelectionListAccessor) list).tidyfolders$getChildren();
+        // The first row is the header
+        int index = 1;
+        for (Map.Entry<String, List<PackSelectionModel.Entry>> subfolder : subfolders.entrySet()) {
+            String path = join(folder, subfolder.getKey());
+            Identifier icon = PackFolderIcons.get(packDir.resolve(path));
+            PackFolderEntry entry = new PackFolderEntry(list, screen, path, subfolder.getKey(), icon, subfolder.getValue(), countFolders(packDir.resolve(path)));
+            entry.setHeight(ENTRY_HEIGHT);
+            rows.add(index++, entry);
+        }
+        ((AbstractSelectionListAccessor) list).tidyfolders$repositionEntries();
+        list.refreshScrollAmount();
+    }
+
+    private static int countFolders(Path dir) {
+        int count = 0;
+        try (DirectoryStream<Path> contents = Files.newDirectoryStream(dir)) {
+            for (Path content : contents) {
+                if (isFolder(content)) {
+                    count++;
+                }
+            }
+        } catch (IOException e) {
+            TidyFolders.LOGGER.warn("Failed to list pack folders in {}", dir, e);
+        }
+        return count;
+    }
+
+    public static boolean canSelectAny(List<PackSelectionModel.Entry> packs) {
+        return packs.stream().anyMatch(PackFolders::canSelect);
+    }
+
+    // Incompatible packs need the vanilla confirmation, so they are left out
+    private static boolean canSelect(PackSelectionModel.Entry pack) {
+        return pack.canSelect() && pack.getCompatibility().isCompatible();
+    }
+
+    // Each pack goes to the top of the selected list, so going backwards keeps their order
+    public static void selectAll(List<PackSelectionModel.Entry> packs) {
+        for (PackSelectionModel.Entry pack : packs.reversed()) {
+            if (canSelect(pack)) {
+                pack.select();
+            }
+        }
+    }
+
+    public static void deselectAll(List<PackSelectionModel.Entry> packs) {
+        for (PackSelectionModel.Entry pack : packs) {
+            if (pack.canUnselect()) {
+                pack.unselect();
+            }
+        }
+    }
+
+    // The open pack folder button and dropped packs use the open folder, or the pack directory once it is gone
+    public static Path directory(Path packDir, String folder) {
+        Path directory = packDir.resolve(folder);
+        return Files.isDirectory(directory) ? directory : packDir;
+    }
+
+    public static void open(PackSelectionScreen screen, String folder) {
+        ((PackFolderScreen) screen).tidyfolders$setFolder(folder);
+        PackSelectionScreenAccessor accessor = (PackSelectionScreenAccessor) screen;
+        accessor.tidyfolders$populateLists(null);
+        TransferableSelectionList available = accessor.tidyfolders$getAvailablePackList();
+        if (available != null) {
+            available.setScrollAmount(0.0);
+        }
+    }
+
+    /**
+     * The pack file of the entry selected in the available list, if it is a pack of the open folder that is not
+     * enabled. Enabled packs are not moved, because moving changes their id and the game would turn them off.
+     */
+    public static @Nullable Path selectedPackFile(PackSelectionScreen screen) {
+        PackSelectionScreenAccessor accessor = (PackSelectionScreenAccessor) screen;
+        TransferableSelectionList available = accessor.tidyfolders$getAvailablePackList();
+        if (available == null || !(available.getSelected() instanceof TransferableSelectionList.PackEntry entry)) {
+            return null;
+        }
+        String id = entry.getPackId();
+        if (!id.startsWith(FILE_PREFIX)) {
+            return null;
+        }
+        Path packDir = accessor.tidyfolders$getPackDir().toAbsolutePath().normalize();
+        Path file = packDir.resolve(id.substring(FILE_PREFIX.length())).normalize();
+        return file.startsWith(packDir) && Files.exists(file, LinkOption.NOFOLLOW_LINKS) ? file : null;
+    }
+
+    /**
+     * Moves the selected pack into a folder of the pack directory and reloads the lists.
+     */
+    public static void moveSelectedPack(PackSelectionScreen screen, String targetFolder) {
+        Path file = selectedPackFile(screen);
+        if (file == null) {
+            return;
+        }
+        PackSelectionScreenAccessor accessor = (PackSelectionScreenAccessor) screen;
+        if (!move(file, accessor.tidyfolders$getPackDir().resolve(targetFolder))) {
+            Minecraft minecraft = Minecraft.getInstance();
+            minecraft.gui.toastManager().addToast(new SystemToast(MOVE_FAILED, Component.translatable("tidyfolders:pack.moveFailed"), Component.literal(file.getFileName().toString())));
+        }
+        accessor.tidyfolders$reload();
+    }
+
+    /**
+     * Moves a file or folder into a directory, never replacing anything that is already there.
+     *
+     * @return whether it was moved
+     */
+    public static boolean move(Path source, Path targetDir) {
+        Path target = targetDir.resolve(source.getFileName().toString()).toAbsolutePath().normalize();
+        Path from = source.toAbsolutePath().normalize();
+        if (target.equals(from) || target.startsWith(from) || !Files.isDirectory(targetDir) || Files.exists(target, LinkOption.NOFOLLOW_LINKS)) {
+            return false;
+        }
+        try {
+            // Without REPLACE_EXISTING this fails instead of overwriting, even if something appears in between
+            Files.move(from, target);
+            return true;
+        } catch (FileAlreadyExistsException e) {
+            return false;
+        } catch (IOException e) {
+            TidyFolders.LOGGER.warn("Failed to move pack {} to {}", from, targetDir, e);
+            return false;
+        }
+    }
+
+    /**
+     * Creates a folder in the pack directory.
+     *
+     * @return whether it was created
+     */
+    public static boolean createFolder(Path parentDir, String name) {
+        String cleaned = name.strip();
+        if (cleaned.isEmpty() || cleaned.equals(".") || cleaned.equals("..") || cleaned.contains("/") || cleaned.contains("\\")) {
+            return false;
+        }
+        try {
+            Files.createDirectory(parentDir.resolve(cleaned));
+            return true;
+        } catch (IOException e) {
+            TidyFolders.LOGGER.warn("Failed to create pack folder {} in {}", cleaned, parentDir, e);
+            return false;
+        }
+    }
+
+    public static String folderOf(PackSelectionModel.Entry pack) {
+        return folderOf(pack.getId());
+    }
+
+    public static String folderOf(String id) {
+        int slash = id.lastIndexOf('/');
+        return id.startsWith(FILE_PREFIX) && slash > FILE_PREFIX.length() ? id.substring(FILE_PREFIX.length(), slash) : "";
+    }
+
+    public static boolean isInside(String folder, String parent) {
+        return parent.isEmpty() ? !folder.isEmpty() : folder.startsWith(parent + "/");
+    }
+
+    public static String childName(String folder, String parent) {
+        String rest = parent.isEmpty() ? folder : folder.substring(parent.length() + 1);
+        int slash = rest.indexOf('/');
+        return slash < 0 ? rest : rest.substring(0, slash);
+    }
+
+    public static String parent(String folder) {
+        int slash = folder.lastIndexOf('/');
+        return slash < 0 ? "" : folder.substring(0, slash);
+    }
+
+    public static String join(String parent, String name) {
+        return parent.isEmpty() ? name : parent + "/" + name;
+    }
+
+    /**
+     * The folder names of a path, for the path line above the lists.
+     */
+    public static List<String> segments(String folder) {
+        return folder.isEmpty() ? List.of() : List.of(folder.split("/"));
+    }
+}

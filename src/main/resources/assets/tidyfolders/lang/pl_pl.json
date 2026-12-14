@@ -1,0 +1,30 @@
+{
+    "tidyfolders:entry.edit": "Edytuj %s",
+    "tidyfolders:entry.enterName": "Nazwa %s",
+    "tidyfolders:entry.new": "Nowy %s",
+    "tidyfolders:entry.section": "Sekcja",
+    "tidyfolders:entry.separator": "Separator",
+    "tidyfolders:entry.deleteEntryQuestion": "Na pewno chcesz usunąć ten %s?",
+    "tidyfolders:entry.deleteEntryWarning": "'%s' zostanie utracony na zawsze! (Na bardzo długo!)",
+    "tidyfolders:folder.folder": "Folder",
+    "tidyfolders:folder.openFolder": "Otwórz folder",
+    "tidyfolders:folder.moveBack": "Przenieś wybrany element do poprzedniego folderu.",
+    "tidyfolders:folder.moveInto": "Przenieś wybrany element do tego folderu.",
+    "tidyfolders:folder.deleteMultiplayerFolderWarning": "'%s' i cała zawartość folderu zostaną utracone na zawsze! (Na bardzo długo!)",
+    "tidyfolders:folder.deleteSingleplayerFolderWarning": "'%s' zostanie utracony na zawsze! (Na bardzo długo!)\nFoldery i światy w środku zostaną przeniesione do bieżącego folderu.",
+    "tidyfolders:options.title": "Opcje Organizowalnych Ekranów Gry",
+    "tidyfolders:options.x": "X",
+    "tidyfolders:options.y": "Y",
+    "tidyfolders:options.backButton": "Przycisk Wstecz",
+    "tidyfolders:options.moveEntryBackButton": "Przycisk Przenieś Wpis Wstecz",
+    "tidyfolders:options.newFolderButton": "Przycisk Nowy Folder",
+    "tidyfolders:options.optionsButton": "Przycisk Opcji",
+    "tidyfolders:options.moveEntryIntoButton": "Przycisk Przenieś Wpis Do",
+    "tidyfolders:options.buttonType": "Typ Przycisku",
+    "tidyfolders:options.textField": "Pole Tekstowe",
+    "tidyfolders:options.slider": "Suwak",
+
+    "modmenu.summaryTranslation.organizableplayscreens": "Organizuj listy światów i serwerów za pomocą folderów.",
+    "modmenu.descriptionTranslation.organizableplayscreens": "Ogarnij porządek w swoich światach i serwerach, sortując je do różnych folderów."
+
+}

@@ -1,0 +1,149 @@
+package io.github.obabasamich.tidyfolders.pack;
+
+import io.github.obabasamich.tidyfolders.TidyFolders;
+import io.github.obabasamich.tidyfolders.gui.FolderStyle;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.packs.PackSelectionModel;
+import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import org.jspecify.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * A folder of resource packs in the available pack list. It looks and works like the folders of the world and server
+ * screens: click the arrow or double-click to open, "+" moves the selected pack in. Shift-clicking the icon selects or
+ * deselects every pack inside, from Organize.
+ */
+public class PackFolderEntry extends TransferableSelectionList.Entry {
+    private static final Identifier SELECT_ALL_SPRITE = Identifier.fromNamespaceAndPath(TidyFolders.MOD_ID, "folder/select_all");
+    private static final Identifier SELECT_ALL_HIGHLIGHTED_SPRITE = Identifier.fromNamespaceAndPath(TidyFolders.MOD_ID, "folder/select_all_highlighted");
+    private static final Identifier DESELECT_ALL_SPRITE = Identifier.fromNamespaceAndPath(TidyFolders.MOD_ID, "folder/deselect_all");
+    private static final Identifier DESELECT_ALL_HIGHLIGHTED_SPRITE = Identifier.fromNamespaceAndPath(TidyFolders.MOD_ID, "folder/deselect_all_highlighted");
+    private static final Component SELECT_ALL_HINT = Component.translatable("tidyfolders:pack.selectAll");
+    private static final Component DESELECT_ALL_HINT = Component.translatable("tidyfolders:pack.deselectAll");
+
+    private final TransferableSelectionList list;
+    private final PackSelectionScreen screen;
+    private final String folder;
+    private final String name;
+    private final @Nullable Identifier icon;
+    // Every pack below the folder, selected or not
+    private final List<PackSelectionModel.Entry> packs;
+    private final int folders;
+    private final Button moveInto;
+
+    public PackFolderEntry(TransferableSelectionList list, PackSelectionScreen screen, String folder, String name, @Nullable Identifier icon, List<PackSelectionModel.Entry> packs, int folders) {
+        list.super();
+        this.list = list;
+        this.screen = screen;
+        this.folder = folder;
+        this.name = name;
+        this.icon = icon;
+        this.packs = List.copyOf(packs);
+        this.folders = folders;
+        this.moveInto = Button.builder(Component.nullToEmpty("+"), _ -> PackFolders.moveSelectedPack(screen, folder))
+                .width(20).tooltip(TidyFolders.MOVE_ENTRY_INTO_TOOLTIP).build();
+    }
+
+    /**
+     * The "+" button that moves the selected pack into this folder, like {@code AbstractFolderEntry#getButtonMoveInto}.
+     */
+    public Button getButtonMoveInto() {
+        return moveInto;
+    }
+
+    // Selects the folder while some of its packs can still be selected, deselects it after that
+    private boolean selects() {
+        return PackFolders.canSelectAny(this.packs);
+    }
+
+    private static boolean isOverIcon(int relX, int relY) {
+        return relX >= 0 && relX < FolderStyle.ICON_SIZE && relY >= 0 && relY < FolderStyle.ICON_SIZE;
+    }
+
+    @Override
+    public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+        int x = getContentX();
+        int y = getContentY();
+        List<Component> details = new ArrayList<>();
+        details.add(Component.translatable("tidyfolders:entry.packs", packs.size()));
+        if (folders > 0) {
+            details.add(Component.translatable("tidyfolders:entry.folders", folders));
+        }
+        FolderStyle.text(graphics, name, FolderStyle.count(packs.size()), details, x, y, mouseX, mouseY);
+        FolderStyle.icon(graphics, icon, x, y, FolderStyle.ICON_SIZE);
+        if (hovered || list.getSelected() == this && list.isFocused()) {
+            if (Minecraft.getInstance().hasShiftDown() && !packs.isEmpty()) {
+                boolean overIcon = isOverIcon(mouseX - x, mouseY - y);
+                graphics.fill(x, y, x + FolderStyle.ICON_SIZE, y + FolderStyle.ICON_SIZE, FolderStyle.HOVER_COLOR);
+                Identifier sprite = selects() ? (overIcon ? SELECT_ALL_HIGHLIGHTED_SPRITE : SELECT_ALL_SPRITE) : (overIcon ? DESELECT_ALL_HIGHLIGHTED_SPRITE : DESELECT_ALL_SPRITE);
+                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, FolderStyle.ICON_SIZE, FolderStyle.ICON_SIZE);
+                if (overIcon) {
+                    graphics.setTooltipForNextFrame(selects() ? SELECT_ALL_HINT : DESELECT_ALL_HINT, mouseX, mouseY);
+                }
+            } else {
+                FolderStyle.hover(graphics, x, y, mouseX, mouseY);
+            }
+        }
+        moveInto.active = PackFolders.selectedPackFile(screen) != null;
+        moveInto.setPosition(getContentRight() - moveInto.getWidth() - 2, y + 6);
+        moveInto.extractRenderState(graphics, mouseX, mouseY, a);
+    }
+
+    @Override
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (moveInto.mouseClicked(event, doubleClick)) {
+            return true;
+        }
+        int relX = (int) event.x() - getContentX();
+        int relY = (int) event.y() - getContentY();
+        if (event.hasShiftDown() && isOverIcon(relX, relY) && !packs.isEmpty()) {
+            if (selects()) {
+                PackFolders.selectAll(packs);
+            } else {
+                PackFolders.deselectAll(packs);
+            }
+            return true;
+        }
+        if (FolderStyle.overOpen(relX, relY) || doubleClick) {
+            PackFolders.open(screen, folder);
+            return true;
+        }
+        list.setSelected(this);
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isConfirmation()) {
+            PackFolders.open(screen, folder);
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    // Opening, moving or selecting rebuilds the list, so this entry is gone afterwards
+    @Override
+    public boolean shouldTakeFocusAfterInteraction() {
+        return false;
+    }
+
+    @Override
+    public Component getNarration() {
+        return Component.translatable("narrator.select", name);
+    }
+
+    @Override
+    public String getPackId() {
+        return "";
+    }
+}

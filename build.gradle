@@ -1,7 +1,6 @@
 plugins {
 	id 'net.fabricmc.fabric-loom' version '1.18-SNAPSHOT'
 	id 'maven-publish'
-	id 'me.modmuss50.mod-publish-plugin' version '2.2.1'
 }
 
 version = project.mod_version + '+' + project.minecraft_version
@@ -17,7 +16,7 @@ repositories {
 }
 
 loom {
-	accessWidenerPath = file("src/main/resources/organizableplayscreens.accesswidener")
+	accessWidenerPath = file("src/main/resources/tidyfolders.accesswidener")
 }
 
 dependencies {
@@ -97,38 +96,5 @@ publishing {
 		// Notice: This block does NOT have the same function as the block in the top level.
 		// The repositories here will be used for publishing your artifact, not for
 		// retrieving dependencies.
-	}
-}
-
-publishMods {
-	file = jar.archiveFile
-	displayName = "Folders! ${mod_version} for ${minecraft_version}"
-	changelog = rootProject.file("CHANGELOG.md").text
-	type = STABLE
-	modLoaders.add("fabric")
-
-	curseforge {
-		projectId = "687113"
-		projectSlug = "organizable-play-screens" // Required for discord webhook
-		client = true
-		server = false
-		accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
-		minecraftVersionRange {
-			start = "26.3"
-			end = "26.3"
-		}
-	}
-	modrinth {
-		projectId = "zKrZtg3n"
-		accessToken = providers.environmentVariable("MODRINTH_TOKEN")
-		minecraftVersionRange {
-			start = "26.3"
-			end = "26.3"
-		}
-	}
-	github {
-		repository = "kevinthegreat1/OrganizablePlayScreens-Fabric"
-		accessToken = providers.environmentVariable("GITHUB_TOKEN")
-		commitish = "main"
 	}
 }

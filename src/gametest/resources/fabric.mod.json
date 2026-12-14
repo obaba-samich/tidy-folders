@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "id": "organizableplayscreens-test",
+  "id": "tidy-folders-test",
   "version": "${version}",
-  "name": "Folders! Client Game Test",
-  "icon": "assets/organizableplayscreens/icon.png",
+  "name": "Tidy Folders Client Game Test",
+  "icon": "assets/tidyfolders/icon.png",
   "environment": "client",
   "entrypoints": {
     "fabric-client-gametest": [
-      "com.kevinthegreat.organizableplayscreens.OrganizablePlayScreensClientGameTest"
+      "io.github.obabasamich.tidyfolders.TidyFoldersClientGameTest"
     ]
   }
 }

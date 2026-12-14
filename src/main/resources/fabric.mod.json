@@ -1,45 +1,52 @@
 {
   "schemaVersion": 1,
-  "id": "organizableplayscreens",
+  "id": "tidyfolders",
   "version": "${version}",
 
-  "name": "Folders!",
-  "description": "Organize your worlds and servers with folders in the play screens.",
+  "name": "Tidy Folders",
+  "description": "Folders for your worlds, servers and resource packs, with one look and the same controls on all three screens. A merge of Folders! by Kevinthegreat and Organize by Creeperkatze.",
   "authors": [
-    "Kevinthegreat"
+    "obabasamich"
+  ],
+  "contributors": [
+    "Kevinthegreat (Folders! / Organizable Play Screens: worlds and servers)",
+    "Creeperkatze (Organize: resource pack folders)"
   ],
   "contact": {
-    "homepage": "https://github.com/kevinthegreat1/OrganizablePlayScreens-Fabric",
-    "sources": "https://github.com/kevinthegreat1/OrganizablePlayScreens-Fabric",
-    "issues": "https://github.com/kevinthegreat1/OrganizablePlayScreens-Fabric/issues"
+    "sources": "https://github.com/obaba-samich/tidy-folders",
+    "issues": "https://github.com/obaba-samich/tidy-folders/issues"
   },
 
-  "license": "GPL-3.0-or-later",
-  "icon": "assets/organizableplayscreens/icon.png",
+  "license": "GPL-3.0-only",
+  "icon": "assets/tidyfolders/icon.png",
 
   "environment": "client",
   "entrypoints": {
     "main": [
-      "com.kevinthegreat.organizableplayscreens.OrganizablePlayScreens"
+      "io.github.obabasamich.tidyfolders.TidyFolders"
     ],
     "modmenu": [
-      "com.kevinthegreat.organizableplayscreens.compatibility.ModMenuCompat"
+      "io.github.obabasamich.tidyfolders.compatibility.ModMenuCompat"
     ]
   },
   "mixins": [
-      "organizableplayscreens.mixins.json"
+    "tidyfolders.mixins.json"
   ],
-  "accessWidener": "organizableplayscreens.accesswidener",
+  "accessWidener": "tidyfolders.accesswidener",
   "custom": {
     "loom:injected_interfaces": {
-      "net/minecraft/client/gui/screens/worldselection/WorldSelectionList": ["com/kevinthegreat/organizableplayscreens/gui/WorldListWidgetAccessor"],
-      "net/minecraft/client/gui/screens/multiplayer/ServerSelectionList": ["com/kevinthegreat/organizableplayscreens/gui/MultiplayerServerListWidgetAccessor"]
+      "net/minecraft/client/gui/screens/worldselection/WorldSelectionList": ["io/github/obabasamich/tidyfolders/gui/WorldListWidgetAccessor"],
+      "net/minecraft/client/gui/screens/multiplayer/ServerSelectionList": ["io/github/obabasamich/tidyfolders/gui/MultiplayerServerListWidgetAccessor"]
     }
   },
 
   "depends": {
-    "fabricloader": ">=0.19.2",
-    "minecraft": ">=26.1",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~26.3",
     "java": ">=25"
+  },
+  "breaks": {
+    "organizableplayscreens": "*",
+    "organize": "*"
   }
 }

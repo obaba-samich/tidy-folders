@@ -1,0 +1,26 @@
+{
+    "tidyfolders:folder.folder": "Папка",
+    "tidyfolders:folder.newFolder": "Новая папка",
+    "tidyfolders:folder.openFolder": "Открыть папку",
+    "tidyfolders:folder.edit": "Изменение папки",
+    "tidyfolders:folder.enterName": "Имя папки",
+    "tidyfolders:folder.moveBack": "Переместить выбранное в предыдущую папку.",
+    "tidyfolders:folder.moveInto": "Переместить выбранное в эту папку.",
+    "tidyfolders:folder.deleteFolderQuestion": "Вы действительно хотите безврзвратно удалить эту папку?",
+    "tidyfolders:folder.deleteMultiplayerFolderWarning": "«%s» и всё её содержимое будет потеряно навсегда! (это довольно долго)",
+    "tidyfolders:folder.deleteSingleplayerFolderWarning": "Папка «%s» будет потеряна навсегда! (это довольно долго)\nСодержимое будет помещено в текущую папку.",
+    "tidyfolders:options.title": "Настройки Organizable Play Screens",
+    "tidyfolders:options.x": "X",
+    "tidyfolders:options.y": "Y",
+    "tidyfolders:options.backButton": "Кнопка возврата",
+    "tidyfolders:options.moveEntryBackButton": "Кнопка перемещения из папки",
+    "tidyfolders:options.newFolderButton": "Кнопка создания папки",
+    "tidyfolders:options.optionsButton": "Кнопка настроек",
+    "tidyfolders:options.moveEntryIntoButton": "Кнопка перемещения в папку",
+    "tidyfolders:options.buttonType": "Тип настроек",
+    "tidyfolders:options.textField": "Текстовое поле",
+    "tidyfolders:options.slider": "Ползунок",
+
+    "modmenu.summaryTranslation.organizableplayscreens": "Организуйте списки миров и серверов при помощи папок.",
+    "modmenu.descriptionTranslation.organizableplayscreens": "Наведите порядок в ваших мирах и серверах, рассортировав их по разным папкам."
+}
