@@ -33,7 +33,7 @@ public final class FolderDrag {
     public void press(ObjectSelectionList<?> list, double x, double y, Predicate<ObjectSelectionList.Entry<?>> draggable, Function<ObjectSelectionList.Entry<?>, Component> labelOf) {
         reset();
         ObjectSelectionList.Entry<?> entry = entryAt(list, x, y);
-        if (entry != null && x >= entry.getContentX() + FolderStyle.ICON_SIZE && draggable.test(entry)) {
+        if (entry != null && x >= EntryBox.x(list, entry) + FolderStyle.ICON_SIZE && draggable.test(entry)) {
             dragged = entry;
             label = labelOf.apply(entry);
             startX = x;
@@ -82,9 +82,9 @@ public final class FolderDrag {
         }
         ObjectSelectionList.Entry<?> target = list.isMouseOver(mouseX, mouseY) ? entryAt(list, mouseX, mouseY) : null;
         if (target != null && target != dragged && isFolder.test(target)) {
-            graphics.fill(target.getContentX(), target.getContentY(), target.getContentRight(), target.getContentY() + target.getContentHeight(), TARGET_COLOR);
+            graphics.fill(EntryBox.x(list, target), EntryBox.y(list, target), EntryBox.right(list, target), EntryBox.y(list, target) + EntryBox.height(list, target), TARGET_COLOR);
         }
-        graphics.setTooltipForNextFrame(label, mouseX, mouseY);
+        Draw.tooltip(graphics, label, mouseX, mouseY);
     }
 
     public boolean isActive() {

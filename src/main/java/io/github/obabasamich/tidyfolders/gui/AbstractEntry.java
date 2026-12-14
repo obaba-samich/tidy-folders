@@ -6,7 +6,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ObjectSelectionList;
 import net.minecraft.client.gui.components.SelectableEntry;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -84,7 +83,7 @@ public interface AbstractEntry<T extends ObjectSelectionList<E>, E extends Objec
         context.text(client.font, name, x + 32 + 3, y + 1, 0xFFFFFFFF);
         context.text(client.font, EntryType.SECTION.text(), x + 32 + 3, y + 12, 0xFF808080);
         // Sections can get an icon in the edit screen like folders, so it is drawn too
-        getCustomIcon().ifPresent(icon -> context.blit(RenderPipelines.GUI_TEXTURED, icon, x, y, 0, 0, 32, 32, 32, 32, 32, 32));
+        getCustomIcon().ifPresent(icon -> Draw.texture(context, icon, x, y, 0, 0, 32, 32, 32, 32));
         renderEntry(context, index, y, x, mouseX, mouseY, hovered, listSize, false);
     }
 
@@ -114,16 +113,16 @@ public interface AbstractEntry<T extends ObjectSelectionList<E>, E extends Objec
             }
             if (index > 0) {
                 if (mouseOverTopLeftQuarter(relX, relY, 32)) {
-                    context.blitSprite(RenderPipelines.GUI_TEXTURED, MOVE_UP_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                    Draw.sprite(context, MOVE_UP_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
                 } else {
-                    context.blitSprite(RenderPipelines.GUI_TEXTURED, MOVE_UP_TEXTURE, x, y, 32, 32);
+                    Draw.sprite(context, MOVE_UP_TEXTURE, x, y, 32, 32);
                 }
             }
             if (index < listSize - 1) {
                 if (mouseOverBottomLeftQuarter(relX, relY, 32)) {
-                    context.blitSprite(RenderPipelines.GUI_TEXTURED, MOVE_DOWN_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
+                    Draw.sprite(context, MOVE_DOWN_HIGHLIGHTED_TEXTURE, x, y, 32, 32);
                 } else {
-                    context.blitSprite(RenderPipelines.GUI_TEXTURED, MOVE_DOWN_TEXTURE, x, y, 32, 32);
+                    Draw.sprite(context, MOVE_DOWN_TEXTURE, x, y, 32, 32);
                 }
             }
         }

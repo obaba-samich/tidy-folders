@@ -28,6 +28,8 @@ val accessTransformerFile = layout.buildDirectory.file("accesstransformer.cfg").
                 " matches(Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList\$Entry;)Z\n"
         }
     }
+    // PackSelectionModel.EntryBase was private in 1.21.1
+    if (minecraftVersion == "1.21.1") text += "public net.minecraft.client.gui.screens.packs.PackSelectionModel\$EntryBase\n"
     writeText(text)
 }
 
@@ -56,6 +58,8 @@ repositories {
 }
 
 dependencies {
+    // Annotations only; older Minecraft versions don't ship jspecify
+    compileOnly("org.jspecify:jspecify:1.0.0")
     implementation(minecraft.dependency("net.minecraftforge:forge:${dep("forge")}"))
 }
 

@@ -31,6 +31,8 @@ loom {
 }
 
 dependencies {
+    // Annotations only; older Minecraft versions don't ship jspecify
+    compileOnly("org.jspecify:jspecify:1.0.0")
     minecraft("com.mojang:minecraft:${dep("minecraft")}")
     implementation("net.fabricmc:fabric-loader:${dep("fabric_loader")}")
     testImplementation("net.fabricmc:fabric-loader-junit:${dep("fabric_loader")}")

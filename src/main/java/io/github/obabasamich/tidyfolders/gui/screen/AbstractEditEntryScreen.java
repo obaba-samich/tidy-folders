@@ -156,9 +156,9 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
      * @see #saveAndClose()
      */
     @Override
-    public boolean keyPressed(@NonNull KeyEvent input) {
-        if (!buttonDone.active || getFocused() != nameField || input.key() != InputConstants.KEY_RETURN && input.key() != InputConstants.KEY_NUMPADENTER) {
-            return super.keyPressed(input);
+    public boolean keyPressed(KeyEvent event) {
+        if (!buttonDone.active || getFocused() != nameField || event.key() != InputConstants.KEY_RETURN && event.key() != InputConstants.KEY_NUMPADENTER) {
+            return super.keyPressed(event);
         } else {
             saveAndClose();
             return true;

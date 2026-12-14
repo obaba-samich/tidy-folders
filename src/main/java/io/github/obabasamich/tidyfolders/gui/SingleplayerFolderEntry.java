@@ -101,10 +101,10 @@ public class SingleplayerFolderEntry extends AbstractSingleplayerEntry implement
      * Calls mouse click on {@link #buttonMoveInto} and {@link AbstractSingleplayerEntry#mouseClicked(MouseButtonEvent, boolean)}
      */
     @Override
-    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (buttonMoveInto.mouseClicked(click, doubled)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (buttonMoveInto.mouseClicked(event, doubleClick)) {
             return true;
         }
-        return super.mouseClicked(click, doubled);
+        return super.mouseClicked(event, doubleClick);
     }
 }

@@ -1,5 +1,6 @@
 package io.github.obabasamich.tidyfolders.gui.screen;
 
+import io.github.obabasamich.tidyfolders.gui.Draw;
 import io.github.obabasamich.tidyfolders.TidyFolders;
 import io.github.obabasamich.tidyfolders.option.BothSuppliableIntSliderCallbacks;
 import io.github.obabasamich.tidyfolders.option.TidyFoldersOptions;
@@ -12,7 +13,6 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.layouts.HeaderAndFooterLayout;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -78,9 +78,9 @@ public class TidyFoldersButtonDragScreen extends Screen {
     *///?} else {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
     //?}
-        graphics.blit(RenderPipelines.GUI_TEXTURED, minecraft.level == null ? MENU_LIST_BACKGROUND_TEXTURE : INWORLD_MENU_LIST_BACKGROUND_TEXTURE, 0, layout.getHeaderHeight(), width, height - layout.getFooterHeight(), width, height - layout.getHeaderHeight() - layout.getFooterHeight(), 32, 32);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, minecraft.level == null ? Screen.HEADER_SEPARATOR : TidyFolders.INWORLD_HEADER_SEPARATOR, 0, layout.getHeaderHeight() - 2, 0, 0, width, 2, 32, 2);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, minecraft.level == null ? Screen.FOOTER_SEPARATOR : TidyFolders.INWORLD_FOOTER_SEPARATOR, 0, height - layout.getFooterHeight(), 0, 0, width, 2, 32, 2);
+        Draw.texture(graphics, minecraft.level == null ? MENU_LIST_BACKGROUND_TEXTURE : INWORLD_MENU_LIST_BACKGROUND_TEXTURE, 0, layout.getHeaderHeight(), width, height - layout.getFooterHeight(), width, height - layout.getHeaderHeight() - layout.getFooterHeight(), 32, 32);
+        Draw.texture(graphics, minecraft.level == null ? Screen.HEADER_SEPARATOR : TidyFolders.INWORLD_HEADER_SEPARATOR, 0, layout.getHeaderHeight() - 2, 0, 0, width, 2, 32, 2);
+        Draw.texture(graphics, minecraft.level == null ? Screen.FOOTER_SEPARATOR : TidyFolders.INWORLD_FOOTER_SEPARATOR, 0, height - layout.getFooterHeight(), 0, 0, width, 2, 32, 2);
 
         // 26.4 passes only the graphics, which knows the mouse and frame time
         //? if >=26.4 {
@@ -91,20 +91,20 @@ public class TidyFoldersButtonDragScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        Optional<GuiEventListener> element = getChildAt(click.x(), click.y());
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        Optional<GuiEventListener> element = getChildAt(event.x(), event.y());
         if (element.isPresent() && element.get() instanceof Button button && draggableButtons.contains(button)) {
-            mouseClickRelativeX = click.x() - button.getX();
-            mouseClickRelativeY = click.y() - button.getY();
+            mouseClickRelativeX = event.x() - button.getX();
+            mouseClickRelativeY = event.y() - button.getY();
         }
-        return super.mouseClicked(click, doubled);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseDragged(@NonNull MouseButtonEvent click, double offsetX, double offsetY) {
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (getFocused() instanceof Button button && draggableButtons.contains(button)) {
-            int x = (int) Math.clamp(click.x() - mouseClickRelativeX, 0, width - button.getWidth());
-            int y = (int) Math.clamp(click.y() - mouseClickRelativeY, 0, height - button.getHeight());
+            int x = (int) Math.clamp(event.x() - mouseClickRelativeX, 0, width - button.getWidth());
+            int y = (int) Math.clamp(event.y() - mouseClickRelativeY, 0, height - button.getHeight());
 
             button.setPosition(x, y);
             if (button == draggableButtons.get(0)) {
@@ -122,7 +122,7 @@ public class TidyFoldersButtonDragScreen extends Screen {
             }
             return true;
         }
-        return super.mouseDragged(click, offsetX, offsetY);
+        return super.mouseDragged(event, dx, dy);
     }
 
     private void setOption(OptionInstance<Integer> option, int value) {

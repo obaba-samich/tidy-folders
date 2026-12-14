@@ -4,7 +4,6 @@ import io.github.obabasamich.tidyfolders.TidyFolders;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -38,11 +37,11 @@ public final class FolderStyle {
      */
     public static void icon(GuiGraphicsExtractor graphics, @Nullable Identifier customIcon, int color, int x, int y, int size) {
         if (customIcon != null) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, customIcon, x, y, 0, 0, size, size, size, size, size, size);
+            Draw.texture(graphics, customIcon, x, y, 0, 0, size, size, size, size);
         } else if (color != FolderColor.NONE) {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOLDER_TINT_SPRITE, x, y, size, size, 0xFF000000 | color);
+            Draw.sprite(graphics, FOLDER_TINT_SPRITE, x, y, size, size, 0xFF000000 | color);
         } else {
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, FOLDER_SPRITE, x, y, size, size);
+            Draw.sprite(graphics, FOLDER_SPRITE, x, y, size, size);
         }
     }
 
@@ -51,7 +50,7 @@ public final class FolderStyle {
      */
     public static void hover(GuiGraphicsExtractor graphics, int x, int y, int mouseX, int mouseY) {
         graphics.fill(x, y, x + ICON_SIZE, y + ICON_SIZE, HOVER_COLOR);
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, overOpen(mouseX - x, mouseY - y) ? OPEN_HIGHLIGHTED_SPRITE : OPEN_SPRITE, x, y, ICON_SIZE, ICON_SIZE);
+        Draw.sprite(graphics, overOpen(mouseX - x, mouseY - y) ? OPEN_HIGHLIGHTED_SPRITE : OPEN_SPRITE, x, y, ICON_SIZE, ICON_SIZE);
     }
 
     /**

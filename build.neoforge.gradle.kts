@@ -27,6 +27,8 @@ val accessTransformerFile = layout.buildDirectory.file("accesstransformer.cfg").
                 " matches(Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList\$Entry;)Z\n"
         }
     }
+    // PackSelectionModel.EntryBase was private in 1.21.1
+    if (minecraft == "1.21.1") text += "public net.minecraft.client.gui.screens.packs.PackSelectionModel\$EntryBase\n"
     writeText(text)
 }
 
@@ -51,6 +53,11 @@ neoForge {
 
 // ModDevGradle also reads the access transformer from the generated sources, so they must be generated first
 tasks.named("createMinecraftArtifacts") { dependsOn("stonecutterGenerate") }
+
+dependencies {
+    // Annotations only; older Minecraft versions don't ship jspecify
+    compileOnly("org.jspecify:jspecify:1.0.0")
+}
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(javaVersion)

@@ -16,7 +16,9 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+//? if >=1.21.9 {
 import net.minecraft.server.network.EventLoopGroupHolder;
+//?}
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -102,7 +104,11 @@ public class MultiplayerFolderEntry extends AbstractMultiplayerEntry implements 
                         screen.getPinger().pingServer(server, () -> client.execute(serverEntry::updateServerList), () -> {
                             server.setState(server.protocol == SharedConstants.getCurrentVersion().protocolVersion() ? ServerData.State.SUCCESSFUL : ServerData.State.INCOMPATIBLE);
                             client.execute(((ServerSelectionListMixin.ServerEntryAccessor) serverEntry)::invokeRefreshStatus);
+                        //? if >=1.21.9 {
                         }, EventLoopGroupHolder.remote(client.options.useNativeTransport()));
+                        //?} else {
+                        /*});
+                        *///?}
                     } catch (UnknownHostException e) {
                         server.setState(ServerData.State.UNREACHABLE);
                         server.motd = ServerSelectionListAccessor.getCANT_RESOLVE_TEXT();
@@ -133,10 +139,10 @@ public class MultiplayerFolderEntry extends AbstractMultiplayerEntry implements 
      * Calls mouse click on {@link #buttonMoveInto} and {@link AbstractMultiplayerEntry#mouseClicked(MouseButtonEvent, boolean)}.
      */
     @Override
-    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
-        if (buttonMoveInto.mouseClicked(click, doubled)) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (buttonMoveInto.mouseClicked(event, doubleClick)) {
             return true;
         }
-        return super.mouseClicked(click, doubled);
+        return super.mouseClicked(event, doubleClick);
     }
 }

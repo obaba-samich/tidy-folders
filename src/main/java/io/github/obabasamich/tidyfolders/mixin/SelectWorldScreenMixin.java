@@ -312,8 +312,8 @@ public abstract class SelectWorldScreenMixin extends Screen {
      * Then, calls {@link Screen#keyPressed(int, int, int)}.
      */
     @Override
-    public boolean keyPressed(KeyEvent input) {
-        return input.isEscape() && !shouldCloseOnEsc() && ((WorldListWidgetAccessor) list).tidyfolders_setCurrentFolderToParent() || super.keyPressed(input);
+    public boolean keyPressed(KeyEvent event) {
+        return event.isEscape() && !shouldCloseOnEsc() && ((WorldListWidgetAccessor) list).tidyfolders_setCurrentFolderToParent() || super.keyPressed(event);
     }
 
     /**

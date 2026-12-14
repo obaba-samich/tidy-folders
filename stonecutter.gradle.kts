@@ -13,6 +13,29 @@ stonecutter parameters {
     constants.match(node.metadata.project.substringAfterLast('-'), "fabric", "neoforge", "forge")
 
     // The source is written for 26.3; these turn names back for older versions and forward for newer ones
+    // Input events came in 1.21.9: before that, handlers take plain numbers and build our stand-in events
+    replacements.string(current.parsed >= "1.21.9") {
+        replace("import io.github.obabasamich.tidyfolders.compat.MouseButtonEvent;", "import net.minecraft.client.input.MouseButtonEvent;")
+        replace("import io.github.obabasamich.tidyfolders.compat.KeyEvent;", "import net.minecraft.client.input.KeyEvent;")
+        replace("import io.github.obabasamich.tidyfolders.compat.CharacterEvent;", "import net.minecraft.client.input.CharacterEvent;")
+        replace("public boolean mouseClicked(double tfX, double tfY, int tfButton) { boolean doubleClick = false; MouseButtonEvent event = new MouseButtonEvent(tfX, tfY, tfButton);", "public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {")
+        replace("public boolean mouseDragged(double tfX, double tfY, int tfButton, double dx, double dy) { MouseButtonEvent event = new MouseButtonEvent(tfX, tfY, tfButton);", "public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {")
+        replace("public boolean mouseReleased(double tfX, double tfY, int tfButton) { MouseButtonEvent event = new MouseButtonEvent(tfX, tfY, tfButton);", "public boolean mouseReleased(MouseButtonEvent event) {")
+        replace("public boolean keyPressed(int tfKey, int tfScancode, int tfModifiers) { KeyEvent event = new KeyEvent(tfKey, tfScancode, tfModifiers);", "public boolean keyPressed(KeyEvent event) {")
+        replace("private void tidyfolders_keyPressed(int tfKey, int tfScancode, int tfModifiers, CallbackInfoReturnable<Boolean> cir) { KeyEvent event = new KeyEvent(tfKey, tfScancode, tfModifiers);", "private void tidyfolders_keyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {")
+        replace("public boolean charTyped(char tfChar, int tfModifiers) { CharacterEvent event = new CharacterEvent(tfChar, tfModifiers);", "public boolean charTyped(CharacterEvent event) {")
+        replace(".mouseClicked(event.x(), event.y(), event.button())", ".mouseClicked(event, doubleClick)")
+        replace(".mouseDragged(event.x(), event.y(), event.button(), dx, dy)", ".mouseDragged(event, dx, dy)")
+        replace(".mouseReleased(event.x(), event.y(), event.button())", ".mouseReleased(event)")
+        replace(".keyPressed(event.key(), event.scancode(), event.modifiers())", ".keyPressed(event)")
+        replace(".charTyped((char) event.codepoint(), event.modifiers())", ".charTyped(event)")
+        replace(".onPress()", ".onPress(event)")
+        replace("import io.github.obabasamich.tidyfolders.compat.SelectableEntry;", "import net.minecraft.client.gui.components.SelectableEntry;")
+    }
+    replacements.string(current.parsed >= "1.21.11") {
+        replace("ResourceLocation", "Identifier")
+        replace("import net.minecraft.Util;", "import net.minecraft.util.Util;")
+    }
     replacements.string(current.parsed >= "26.1") {
         // Overlapping renames don't combine, so the screen render signatures are spelled out whole
         replace("void render(GuiGraphics graphics", "void extractRenderState(GuiGraphicsExtractor graphics")

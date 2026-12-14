@@ -25,8 +25,10 @@ import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
 import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
 import net.minecraft.client.gui.screens.worldselection.WorldSelectionList;
+//? if >=1.21.9 {
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.input.MouseButtonInfo;
+//?}
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.ServerList;
 import net.minecraft.nbt.CompoundTag;
@@ -280,7 +282,11 @@ public final class SelfTest {
 
     private static void press(AbstractWidget widget) {
         check(widget.active, "the button " + widget.getMessage().getString() + " is disabled");
+        //? if >=1.21.9 {
         widget.onClick(new MouseButtonEvent(widget.getX() + 1, widget.getY() + 1, new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        //?} else {
+        /*widget.onClick(widget.getX() + 1, widget.getY() + 1);
+        *///?}
     }
 
     private static ObjectSelectionList<?> list() {

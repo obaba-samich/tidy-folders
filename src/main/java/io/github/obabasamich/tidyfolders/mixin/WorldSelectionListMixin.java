@@ -1,5 +1,6 @@
 package io.github.obabasamich.tidyfolders.mixin;
 
+import com.llamalad7.mixinextras.sugar.Local;
 import io.github.obabasamich.tidyfolders.FolderStore;
 import io.github.obabasamich.tidyfolders.TidyFolders;
 import io.github.obabasamich.tidyfolders.api.EntryType;
@@ -151,7 +152,8 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
      */
     // At RETURN, not after pendingLevels is set: Forge's Mixin only allows constructor injections at the end. Both loads run later on the client thread anyway.
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void tidyfolders_loadOnInit(Screen parent, Minecraft client, int width, int height, String search, WorldSelectionList oldWidget, Consumer<LevelSummary> selectionCallback, Consumer<WorldSelectionList.WorldListEntry> confirmationCallback, WorldSelectionList.EntryType worldListType, CallbackInfo ci) {
+    // The constructor's arguments differ between versions; only the old list matters
+    private void tidyfolders_loadOnInit(CallbackInfo ci, @Local(argsOnly = true) WorldSelectionList oldWidget) {
         if (oldWidget == null) {
             tidyfolders_loadFile(ci);
             return;
@@ -163,7 +165,7 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
             oldWidget.children().forEach(WorldSelectionList.Entry::close); // Manually close resources after returning to the SelectWorldScreen because some resources are left open by SelectWorldScreenMixin#preventCloseOnRemoved.
             tidyfolders_updateEntries();
             setSelected(null);
-        }, client);
+        }, minecraft);
     }
 
     /**

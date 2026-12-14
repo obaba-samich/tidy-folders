@@ -26,7 +26,8 @@
         "accessor.ServerSelectionListAccessor",
         "SelfTestMixin",
         "accessor.ScreenRenderablesAccessor",
-        "FaviconTextureMixin"
+        "FaviconTextureMixin",
+        "accessor.SelectionListRowsAccessor"
     ],
     "injectors": {
         "defaultRequire": 1

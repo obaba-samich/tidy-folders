@@ -21,6 +21,28 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry implements AbstractEntry<WorldSelectionList, WorldSelectionList.Entry> {
+
+    // Before 1.21.9 entries are told where they are each time they are drawn
+    //? if <1.21.9 {
+    /*protected int tfContentX, tfContentY, tfContentWidth, tfContentHeight;
+
+    public int getContentX() {
+        return tfContentX;
+    }
+
+    public int getContentY() {
+        return tfContentY;
+    }
+
+    public int getContentRight() {
+        return tfContentX + tfContentWidth;
+    }
+
+    public int getContentHeight() {
+        return tfContentHeight;
+    }
+    *///?}
+
     @NotNull
     protected final SelectWorldScreen screen;
     /**
@@ -110,9 +132,11 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
     // 26.4 passes only the graphics, which knows the mouse and frame time
     //? if >=26.4 {
     /*public final void extractContent(GuiGraphicsExtractor graphics, boolean hovered) { int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float partialTicks = graphics.partialTicks();
-    *///?} else {
+    *///?} else if >=1.21.9 {
     public final void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
-    //?}
+    //?} else {
+    /*public final void render(GuiGraphicsExtractor graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTicks) { tfContentX = left; tfContentY = top; tfContentWidth = width; tfContentHeight = height;
+    *///?}
         draw(graphics, ((SelectWorldScreenAccessor) screen).getList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, partialTicks, name, ((WorldListWidgetAccessor) ((SelectWorldScreenAccessor) screen).getList()).tidyfolders_getCurrentNonWorldEntries().size());
     }
 
@@ -125,25 +149,25 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
      * @see WorldSelectionList.WorldListEntry#keyPressed(KeyEvent)
      */
     @Override
-    public boolean keyPressed(KeyEvent input) {
+    public boolean keyPressed(KeyEvent event) {
         WorldSelectionList levelList = ((SelectWorldScreenAccessor) screen).getList();
-        if (input.isSelection()) {
+        if (event.isSelection()) {
             levelList.setSelected(this);
             entrySelectionConfirmed(levelList);
             return true;
         }
 
-        if (input.hasShiftDown()) {
+        if (event.hasShiftDown()) {
             int i = ((WorldListWidgetAccessor) levelList).tidyfolders_getCurrentNonWorldEntries().indexOf(this);
             if (i == -1) {
                 return true;
             }
-            if (input.isDown() && i < ((WorldListWidgetAccessor) levelList).tidyfolders_getCurrentNonWorldEntries().size() - 1 || input.isUp() && i > 0) {
-                swapEntries(i, input.isDown() ? i + 1 : i - 1);
+            if (event.isDown() && i < ((WorldListWidgetAccessor) levelList).tidyfolders_getCurrentNonWorldEntries().size() - 1 || event.isUp() && i > 0) {
+                swapEntries(i, event.isDown() ? i + 1 : i - 1);
             }
             return true;
         }
-        return super.keyPressed(input);
+        return super.keyPressed(event);
     }
 
     /**
@@ -154,10 +178,10 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
      * @see WorldSelectionList.WorldListEntry#mouseClicked(MouseButtonEvent, boolean)
      */
     @Override
-    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         WorldSelectionList levelList = ((SelectWorldScreenAccessor) screen).getList();
-        int relX = (int) click.x() - getContentX();
-        int relY = (int) click.y() - getContentY();
+        int relX = (int) event.x() - getContentX();
+        int relY = (int) event.y() - getContentY();
         if (mouseOverRightHalf(relX, relY, 32)) {
             levelList.setSelected(this);
             entrySelectionConfirmed(levelList);
@@ -174,10 +198,10 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
         }
 
         levelList.setSelected(this);
-        if (doubled) {
+        if (doubleClick) {
             entrySelectionConfirmed(levelList);
         }
-        return super.mouseClicked(click, doubled);
+        return super.mouseClicked(event, doubleClick);
     }
 
     /**
@@ -198,8 +222,13 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
 
     @Override
     public void close() {
+        // 1.21.1 has no isClosed(), and its close() is safe to repeat
+        //? if >=1.21.9 {
         if (!customIconTexture.isClosed()) {
             customIconTexture.close();
         }
+        //?} else {
+        /*customIconTexture.close();
+        *///?}
     }
 }

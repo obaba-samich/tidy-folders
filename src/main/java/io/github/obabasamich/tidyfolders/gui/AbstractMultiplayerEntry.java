@@ -21,6 +21,28 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 
 public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry implements AbstractEntry<ServerSelectionList, ServerSelectionList.Entry> {
+
+    // Before 1.21.9 entries are told where they are each time they are drawn
+    //? if <1.21.9 {
+    /*protected int tfContentX, tfContentY, tfContentWidth, tfContentHeight;
+
+    public int getContentX() {
+        return tfContentX;
+    }
+
+    public int getContentY() {
+        return tfContentY;
+    }
+
+    public int getContentRight() {
+        return tfContentX + tfContentWidth;
+    }
+
+    public int getContentHeight() {
+        return tfContentHeight;
+    }
+    *///?}
+
     @NotNull
     protected final JoinMultiplayerScreen screen;
     /**
@@ -120,9 +142,11 @@ public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry
     // 26.4 passes only the graphics, which knows the mouse and frame time
     //? if >=26.4 {
     /*public final void extractContent(GuiGraphicsExtractor graphics, boolean hovered) { int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float partialTicks = graphics.partialTicks();
-    *///?} else {
+    *///?} else if >=1.21.9 {
     public final void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
-    //?}
+    //?} else {
+    /*public final void render(GuiGraphicsExtractor graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTicks) { tfContentX = left; tfContentY = top; tfContentWidth = width; tfContentHeight = height;
+    *///?}
         draw(graphics, ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, partialTicks, name, ((MultiplayerServerListWidgetAccessor) ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList()).tidyfolders_getCurrentEntries().size());
     }
 
@@ -135,24 +159,24 @@ public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry
      * @see ServerSelectionList.OnlineServerEntry#keyPressed(KeyEvent)
      */
     @Override
-    public boolean keyPressed(KeyEvent input) {
-        if (input.isSelection()) {
+    public boolean keyPressed(KeyEvent event) {
+        if (event.isSelection()) {
             join();
             return true;
         }
 
-        if (input.hasShiftDown()) {
+        if (event.hasShiftDown()) {
             ServerSelectionList serverListWidget = ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList();
             int i = ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_getCurrentEntries().indexOf(this);
             if (i == -1) {
                 return true;
             }
-            if (input.isDown() && i < ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_getCurrentEntries().size() - 1 || input.isUp() && i > 0) {
-                swapEntries(i, input.isDown() ? i + 1 : i - 1);
+            if (event.isDown() && i < ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_getCurrentEntries().size() - 1 || event.isUp() && i > 0) {
+                swapEntries(i, event.isDown() ? i + 1 : i - 1);
                 return true;
             }
         }
-        return super.keyPressed(input);
+        return super.keyPressed(event);
     }
 
     /**
@@ -163,10 +187,10 @@ public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry
      * @see ServerSelectionList.OnlineServerEntry#mouseClicked(MouseButtonEvent, boolean)
      */
     @Override
-    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         ServerSelectionList serverListWidget = ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList();
-        int relX = (int) click.x() - getContentX();
-        int relY = (int) click.y() - getContentY();
+        int relX = (int) event.x() - getContentX();
+        int relY = (int) event.y() - getContentY();
         if (mouseOverRightHalf(relX, relY, 32)) {
             serverListWidget.setSelected(this);
             join();
@@ -183,10 +207,10 @@ public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry
         }
 
         serverListWidget.setSelected(this);
-        if (doubled) {
+        if (doubleClick) {
             join();
         }
-        return super.mouseClicked(click, doubled);
+        return super.mouseClicked(event, doubleClick);
     }
 
     /**

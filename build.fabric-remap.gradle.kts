@@ -24,7 +24,10 @@ repositories {
 // The access widener is written against Mojang's names, which Loom calls "named" here
 val accessWidener = layout.buildDirectory.file("tidyfolders.accesswidener").get().asFile.apply {
     parentFile.mkdirs()
-    writeText(rootProject.file("src/main/resources/tidyfolders.accesswidener").readText().replaceFirst("accessWidener v1 official", "accessWidener v2 named"))
+    var text = rootProject.file("src/main/resources/tidyfolders.accesswidener").readText().replaceFirst("accessWidener v1 official", "accessWidener v2 named")
+    // PackSelectionModel.EntryBase was private in 1.21.1
+    if (minecraft == "1.21.1") text += "\naccessible class net/minecraft/client/gui/screens/packs/PackSelectionModel\$EntryBase\n"
+    writeText(text)
 }
 
 loom {
@@ -38,6 +41,8 @@ loom {
 }
 
 dependencies {
+    // Annotations only; older Minecraft versions don't ship jspecify
+    compileOnly("org.jspecify:jspecify:1.0.0")
     minecraft("com.mojang:minecraft:${dep("minecraft")}")
     mappings(loom.officialMojangMappings())
     modImplementation("net.fabricmc:fabric-loader:${dep("fabric_loader")}")
@@ -63,7 +68,8 @@ tasks.named<ProcessResources>("processResources") {
     inputs.properties(properties)
     exclude("META-INF/neoforge.mods.toml", "META-INF/mods.toml", "META-INF/accesstransformer.cfg", "pack.mcmeta")
     filesMatching("fabric.mod.json") { expand(properties) }
-    filesMatching("tidyfolders.accesswidener") { filter { it.replace("accessWidener v1 official", "accessWidener v2 named") } }
+    exclude { it.relativePath.pathString == "tidyfolders.accesswidener" && it.file != accessWidener }
+    from(accessWidener)
 }
 
 tasks.named<Jar>("jar") {

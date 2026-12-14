@@ -1,5 +1,6 @@
 package io.github.obabasamich.tidyfolders.pack;
 
+import io.github.obabasamich.tidyfolders.gui.Draw;
 import io.github.obabasamich.tidyfolders.TidyFolders;
 import io.github.obabasamich.tidyfolders.gui.FolderStyle;
 import net.minecraft.client.Minecraft;
@@ -10,7 +11,6 @@ import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
 import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
@@ -24,6 +24,28 @@ import java.util.List;
  * deselects every pack inside, from Organize.
  */
 public class PackFolderEntry extends TransferableSelectionList.Entry {
+
+    // Before 1.21.9 entries are told where they are each time they are drawn
+    //? if <1.21.9 {
+    /*protected int tfContentX, tfContentY, tfContentWidth, tfContentHeight;
+
+    public int getContentX() {
+        return tfContentX;
+    }
+
+    public int getContentY() {
+        return tfContentY;
+    }
+
+    public int getContentRight() {
+        return tfContentX + tfContentWidth;
+    }
+
+    public int getContentHeight() {
+        return tfContentHeight;
+    }
+    *///?}
+
     private static final Identifier SELECT_ALL_SPRITE = Identifier.fromNamespaceAndPath(TidyFolders.MOD_ID, "folder/select_all");
     private static final Identifier SELECT_ALL_HIGHLIGHTED_SPRITE = Identifier.fromNamespaceAndPath(TidyFolders.MOD_ID, "folder/select_all_highlighted");
     private static final Identifier DESELECT_ALL_SPRITE = Identifier.fromNamespaceAndPath(TidyFolders.MOD_ID, "folder/deselect_all");
@@ -87,9 +109,11 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
     // 26.4 passes only the graphics, which knows the mouse and frame time
     //? if >=26.4 {
     /*public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) { int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float partialTicks = graphics.partialTicks();
-    *///?} else {
+    *///?} else if >=1.21.9 {
     public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
-    //?}
+    //?} else {
+    /*public void render(GuiGraphicsExtractor graphics, int index, int top, int left, int width, int height, int mouseX, int mouseY, boolean hovered, float partialTicks) { tfContentX = left; tfContentY = top; tfContentWidth = width; tfContentHeight = height;
+    *///?}
         int x = getContentX();
         int y = getContentY();
         // Like the other screens: the count is what is directly inside, the tooltip adds everything below
@@ -111,9 +135,9 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
                 boolean overIcon = isOverIcon(mouseX - x, mouseY - y);
                 graphics.fill(x, y, x + FolderStyle.ICON_SIZE, y + FolderStyle.ICON_SIZE, FolderStyle.HOVER_COLOR);
                 Identifier sprite = selects() ? (overIcon ? SELECT_ALL_HIGHLIGHTED_SPRITE : SELECT_ALL_SPRITE) : (overIcon ? DESELECT_ALL_HIGHLIGHTED_SPRITE : DESELECT_ALL_SPRITE);
-                graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, FolderStyle.ICON_SIZE, FolderStyle.ICON_SIZE);
+                Draw.sprite(graphics, sprite, x, y, FolderStyle.ICON_SIZE, FolderStyle.ICON_SIZE);
                 if (overIcon) {
-                    graphics.setTooltipForNextFrame(selects() ? SELECT_ALL_HINT : DESELECT_ALL_HINT, mouseX, mouseY);
+                    Draw.tooltip(graphics, selects() ? SELECT_ALL_HINT : DESELECT_ALL_HINT, mouseX, mouseY);
                 }
             } else {
                 FolderStyle.hover(graphics, x, y, mouseX, mouseY);
