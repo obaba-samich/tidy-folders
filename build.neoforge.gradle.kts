@@ -73,13 +73,19 @@ tasks.withType<JavaCompile>().configureEach {
 sourceSets["test"].java.setSrcDirs(emptyList<File>())
 sourceSets["test"].resources.setSrcDirs(emptyList<File>())
 
+// The Minecraft versions a jar accepts: 26.x patch releases too (like Fabric's ~26.3), 1.21.x exactly
+fun minecraftRange(version: String): String = if (version.startsWith("1.")) "[$version]" else {
+    val (major, minor) = version.split('.').map(String::toInt)
+    "[$version,$major.${minor + 1})"
+}
+
 tasks.named<ProcessResources>("processResources") {
     // The source copy is replaced by the generated one
     exclude { it.relativePath.pathString == "META-INF/accesstransformer.cfg" && it.file != accessTransformerFile }
     from(accessTransformerFile) { into("META-INF") }
     val properties = mapOf(
         "version" to releaseVersion,
-        "minecraft" to minecraft,
+        "minecraft_range" to minecraftRange(minecraft),
         // Any NeoForge build for this Minecraft version; betas sort below releases, so a beta stays the floor
         "neoforge" to dep("neoforge").let { if ('-' in it) it else it.substringBeforeLast('.') },
     )

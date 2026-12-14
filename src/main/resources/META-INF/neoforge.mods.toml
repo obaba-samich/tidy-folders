@@ -29,7 +29,7 @@ side = "CLIENT"
 [[dependencies.tidyfolders]]
 modId = "minecraft"
 type = "required"
-versionRange = "[${minecraft}]"
+versionRange = "${minecraft_range}"
 ordering = "NONE"
 side = "CLIENT"
 
