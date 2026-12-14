@@ -45,6 +45,13 @@ Each screen opens in the folder that was open last time. Worlds and servers keep
 did; the resource pack folder is kept in `config/tidyfolders.json` and skipped if the folder is gone. The
 "Remember Last Folder" button in the options turns it off for all three screens.
 
+## Backups
+
+Before `organizable_worlds.dat` or `organizable_servers.dat` is replaced, a copy goes to `tidyfolders_backups/` in the
+game folder, named with the date and time. A new copy is made at most every 5 minutes, and only when the file changed,
+so a run of quick moves doesn't push older copies out. The newest 20 copies of each file are kept, and `.dat_old` still
+holds the save before the last one. To restore, close the game and copy a backup over the `.dat` file.
+
 ## Folder rows
 
 Every folder shows how many things are directly inside it (packs, worlds or servers, and folders), with the details and
