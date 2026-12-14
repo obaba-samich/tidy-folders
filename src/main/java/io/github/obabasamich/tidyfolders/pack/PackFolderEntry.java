@@ -84,7 +84,12 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
     }
 
     @Override
-    public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float a) {
+    // 26.4 passes only the graphics, which knows the mouse and frame time
+    //? if >=26.4 {
+    /*public void extractContent(GuiGraphicsExtractor graphics, boolean hovered) { int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float partialTicks = graphics.partialTicks();
+    *///?} else {
+    public void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
+    //?}
         int x = getContentX();
         int y = getContentY();
         // Like the other screens: the count is what is directly inside, the tooltip adds everything below
@@ -116,7 +121,12 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
         }
         moveInto.active = list.getSelected() != this && PackFolders.selectedFile(screen) != null;
         moveInto.setPosition(getContentRight() - moveInto.getWidth() - 2, y + 6);
-        moveInto.extractRenderState(graphics, mouseX, mouseY, a);
+        // 26.4 passes only the graphics, which knows the mouse and frame time
+        //? if >=26.4 {
+        /*moveInto.extractRenderState(graphics);
+        *///?} else {
+        moveInto.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        //?}
     }
 
     @Override

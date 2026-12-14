@@ -1,8 +1,8 @@
 package io.github.obabasamich.tidyfolders.gui;
 
+import io.github.obabasamich.tidyfolders.gui.IconPixels;
 import io.github.obabasamich.tidyfolders.TidyFolders;
 import io.github.obabasamich.tidyfolders.api.EntryType;
-import io.github.obabasamich.tidyfolders.mixin.accessor.FaviconTextureAccessor;
 import io.github.obabasamich.tidyfolders.mixin.accessor.SelectWorldScreenAccessor;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -103,12 +103,17 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
 
     @Override
     public Optional<Identifier> getCustomIcon() {
-        return ((FaviconTextureAccessor) customIconTexture).getTexture() != null ? Optional.of(customIconTexture.textureLocation()) : Optional.empty();
+        return ((IconPixels) customIconTexture).tidyfolders$pixels() != null ? Optional.of(customIconTexture.textureLocation()) : Optional.empty();
     }
 
     @Override
-    public final void extractContent(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-        draw(context, ((SelectWorldScreenAccessor) screen).getList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, tickDelta, name, ((WorldListWidgetAccessor) ((SelectWorldScreenAccessor) screen).getList()).tidyfolders_getCurrentNonWorldEntries().size());
+    // 26.4 passes only the graphics, which knows the mouse and frame time
+    //? if >=26.4 {
+    /*public final void extractContent(GuiGraphicsExtractor graphics, boolean hovered) { int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float partialTicks = graphics.partialTicks();
+    *///?} else {
+    public final void extractContent(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovered, float partialTicks) {
+    //?}
+        draw(graphics, ((SelectWorldScreenAccessor) screen).getList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, partialTicks, name, ((WorldListWidgetAccessor) ((SelectWorldScreenAccessor) screen).getList()).tidyfolders_getCurrentNonWorldEntries().size());
     }
 
     /**

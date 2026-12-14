@@ -255,8 +255,18 @@ public abstract class PackSelectionScreenMixin extends Screen implements PackFol
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    // 26.4 passes only the graphics, which knows the mouse and frame time
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor graphics) { int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float partialTicks = graphics.partialTicks();
+    *///?} else {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    //?}
+        // 26.4 passes only the graphics, which knows the mouse and frame time
+        //? if >=26.4 {
+        /*super.extractRenderState(graphics);
+        *///?} else {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        //?}
         TransferableSelectionList available = ((PackSelectionScreenAccessor) this).tidyfolders$getAvailablePackList();
         if (available != null) {
             this.tidyfolders$drag.draw(graphics, available, mouseX, mouseY, PackFolderEntry.class::isInstance);

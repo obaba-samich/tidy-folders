@@ -124,24 +124,34 @@ public class TidyFoldersButtonOptionsScreen extends OptionsSubScreen {
      * @param delta   the time between ticks
      */
     @Override
-    public void extractRenderState(GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        context.blit(RenderPipelines.GUI_TEXTURED, minecraft.level == null ? MENU_LIST_BACKGROUND_TEXTURE : INWORLD_MENU_LIST_BACKGROUND_TEXTURE, 0, layout.getHeaderHeight(), width, height - layout.getFooterHeight(), width, height - layout.getHeaderHeight() - layout.getFooterHeight(), 32, 32);
-        context.blit(RenderPipelines.GUI_TEXTURED, minecraft.level == null ? Screen.HEADER_SEPARATOR : Screen.INWORLD_HEADER_SEPARATOR, 0, layout.getHeaderHeight() - 2, 0, 0, width, 2, 32, 2);
-        context.blit(RenderPipelines.GUI_TEXTURED, minecraft.level == null ? Screen.FOOTER_SEPARATOR : Screen.INWORLD_FOOTER_SEPARATOR, 0, height - layout.getFooterHeight(), 0, 0, width, 2, 32, 2);
+    // 26.4 passes only the graphics, which knows the mouse and frame time
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor graphics) { int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float partialTicks = graphics.partialTicks();
+    *///?} else {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    //?}
+        graphics.blit(RenderPipelines.GUI_TEXTURED, minecraft.level == null ? MENU_LIST_BACKGROUND_TEXTURE : INWORLD_MENU_LIST_BACKGROUND_TEXTURE, 0, layout.getHeaderHeight(), width, height - layout.getFooterHeight(), width, height - layout.getHeaderHeight() - layout.getFooterHeight(), 32, 32);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, minecraft.level == null ? Screen.HEADER_SEPARATOR : TidyFolders.INWORLD_HEADER_SEPARATOR, 0, layout.getHeaderHeight() - 2, 0, 0, width, 2, 32, 2);
+        graphics.blit(RenderPipelines.GUI_TEXTURED, minecraft.level == null ? Screen.FOOTER_SEPARATOR : TidyFolders.INWORLD_FOOTER_SEPARATOR, 0, height - layout.getFooterHeight(), 0, 0, width, 2, 32, 2);
 
-        super.extractRenderState(context, mouseX, mouseY, delta);
+        // 26.4 passes only the graphics, which knows the mouse and frame time
+        //? if >=26.4 {
+        /*super.extractRenderState(graphics);
+        *///?} else {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        //?}
         int i = 0;
         for (String key : TidyFoldersOptions.KEYS) {
-            context.centeredText(font, Component.translatable(key), width / 2, MARGIN_TOP - 10 + i, 0xFFFFFFFF);
+            graphics.centeredText(font, Component.translatable(key), width / 2, MARGIN_TOP - 10 + i, 0xFFFFFFFF);
             i += ROW_HEIGHT;
         }
         if (modOptions.buttonType.get()) {
             for (i = 0; i < 5; i++) {
                 int y = MARGIN_TOP + i * ROW_HEIGHT;
                 int x = width / 2 - 155;
-                context.text(font, X_COLON, x + 5, y + 6, 0xFFFFFFFF);
+                graphics.text(font, X_COLON, x + 5, y + 6, 0xFFFFFFFF);
                 x = width / 2 - 155 + 135;
-                context.text(font, Y_COLON, x + 5, y + 6, 0xFFFFFFFF);
+                graphics.text(font, Y_COLON, x + 5, y + 6, 0xFFFFFFFF);
             }
         }
     }

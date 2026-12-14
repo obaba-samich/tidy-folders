@@ -50,8 +50,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @SuppressWarnings("JavadocReference")
 @Mixin(JoinMultiplayerScreen.class)
 public abstract class JoinMultiplayerScreenMixin extends Screen {
-    // These buttons had other names before 26.1; aliases would not survive remapping on obfuscated versions
-    //? if >=26.1 {
+    // joinButton was selectButton before 26.3; aliases would not survive remapping on obfuscated versions
+    //? if >=26.3 {
     @Shadow
     private Button joinButton;
     //?} else {
@@ -60,7 +60,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     *///?}
 
     private Button tidyfolders$joinButton() {
-        //? if >=26.1 {
+        //? if >=26.3 {
         return joinButton;
         //?} else {
         /*return selectButton;
@@ -463,8 +463,18 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    // 26.4 passes only the graphics, which knows the mouse and frame time
+    //? if >=26.4 {
+    /*public void extractRenderState(GuiGraphicsExtractor graphics) { int mouseX = graphics.mouseX(), mouseY = graphics.mouseY(); float partialTicks = graphics.partialTicks();
+    *///?} else {
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks) {
+    //?}
+        // 26.4 passes only the graphics, which knows the mouse and frame time
+        //? if >=26.4 {
+        /*super.extractRenderState(graphics);
+        *///?} else {
+        super.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        //?}
         if (serverSelectionList != null) {
             tidyfolders_drag.draw(graphics, serverSelectionList, mouseX, mouseY, MultiplayerFolderEntry.class::isInstance);
         }

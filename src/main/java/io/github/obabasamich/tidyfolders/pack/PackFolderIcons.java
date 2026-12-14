@@ -6,7 +6,12 @@ import com.google.gson.JsonElement;
 import com.mojang.blaze3d.platform.NativeImage;
 import io.github.obabasamich.tidyfolders.TidyFolders;
 import net.minecraft.client.Minecraft;
+//? if >=26.4 {
+/*import net.minecraft.client.renderer.texture.ExternalTextureProvider;
+import net.minecraft.client.renderer.texture.TextureResources;
+*///?} else {
 import net.minecraft.client.renderer.texture.DynamicTexture;
+//?}
 import net.minecraft.resources.Identifier;
 import org.jspecify.annotations.Nullable;
 
@@ -61,7 +66,11 @@ public final class PackFolderIcons {
 		Identifier location = Identifier.fromNamespaceAndPath(TidyFolders.MOD_ID, "pack_folder_icon/" + Hashing.sha1().hashUnencodedChars(file.toAbsolutePath().toString()));
 		try (InputStream stream = Files.newInputStream(file)) {
 			NativeImage image = NativeImage.read(stream);
+			//? if >=26.4 {
+			/*Minecraft.getInstance().getTextureManager().registerProvider(location, new ExternalTextureProvider(TextureResources.from2dImage(location::toString, image)));
+			*///?} else {
 			Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(location::toString, image));
+			//?}
 			return location;
 		} catch (IOException e) {
 			TidyFolders.LOGGER.warn("Failed to load pack folder icon {}", file, e);

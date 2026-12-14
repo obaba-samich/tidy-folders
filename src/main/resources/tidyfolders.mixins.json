@@ -25,7 +25,8 @@
         "accessor.SelectWorldScreenAccessor",
         "accessor.ServerSelectionListAccessor",
         "SelfTestMixin",
-        "accessor.ScreenRenderablesAccessor"
+        "accessor.ScreenRenderablesAccessor",
+        "FaviconTextureMixin"
     ],
     "injectors": {
         "defaultRequire": 1

@@ -4,7 +4,7 @@ import io.github.obabasamich.tidyfolders.TidyFolders;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
-//? if >=26.1 {
+//? if >=26.3 {
 import org.lwjgl.sdl.SDLDialog;
 import org.lwjgl.sdl.SDLError;
 import org.lwjgl.sdl.SDL_DialogFileCallbackI;
@@ -23,7 +23,7 @@ import java.util.function.Consumer;
  * The system file dialog for picking a folder icon, used by the edit screens of all three screens.
  */
 public final class IconPicker {
-    //? if >=26.1 {
+    //? if >=26.3 {
     private static final SDL_DialogFileFilter.Buffer PNG_FILTERS = SDL_DialogFileFilter.malloc(1)
             .name(MemoryUtil.memUTF8("PNG files"))
             .pattern(MemoryUtil.memUTF8("png"));
@@ -38,7 +38,7 @@ public final class IconPicker {
      */
     public static void pick(Consumer<Path> picked) {
         Minecraft minecraft = Minecraft.getInstance();
-        //? if >=26.1 {
+        //? if >=26.3 {
         SDL_DialogFileCallbackI callback = (userdata, filelist, filter) -> {
             if (filelist == MemoryUtil.NULL) {
                 TidyFolders.LOGGER.error("Failed to open file dialog: {}", SDLError.SDL_GetError());
@@ -55,7 +55,7 @@ public final class IconPicker {
         };
         SDLDialog.SDL_ShowOpenFileDialog(callback, MemoryUtil.NULL, minecraft.getWindow().handle(), PNG_FILTERS, (CharSequence) null, false);
         //?} else {
-        /*// Before 26.1 the game has no SDL: tinyfd blocks, so it runs on its own thread
+        /*// Before 26.3 the game has no SDL: tinyfd blocks, so it runs on its own thread
         Thread thread = new Thread(() -> {
             String file;
             try (MemoryStack stack = MemoryStack.stackPush()) {

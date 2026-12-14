@@ -190,7 +190,12 @@ public final class SelfTest {
         action("servers saved", () -> check(hasFolder(gameDir, FolderStore.SERVERS), "organizable_servers.dat has no folder"));
 
         // Resource packs: real folders, the pack file moves in and back out
+        // 26.2 alone takes an extra "in world" flag
+        //? if >=26.3 || <26.2 {
         action("open options", () -> setScreen(new OptionsScreen(new TitleScreen(), minecraft.options)));
+        //?} else {
+        /*action("open options", () -> setScreen(new OptionsScreen(new TitleScreen(), minecraft.options, false)));
+        *///?}
         action("open packs", () -> press(button(Component.translatable("options.resourcepack").getString() + "...", Component.translatable("options.resourcepack").getString())));
         step("pack folder listed", () -> screen() instanceof PackSelectionScreen && packFolder() != null);
         action("select pack", () -> {

@@ -45,7 +45,7 @@ public interface AbstractFolderEntry<T extends ObjectSelectionList<E>, E extends
     }
 
     @Override
-    default void draw(GuiGraphicsExtractor context, int index, int y, int x, int mouseX, int mouseY, boolean hovered, float tickDelta, String name, int listSize) {
+    default void draw(GuiGraphicsExtractor graphics, int index, int y, int x, int mouseX, int mouseY, boolean hovered, float partialTicks, String name, int listSize) {
         List<E> entries = getEntries();
         List<Component> details = new ArrayList<>();
         long servers = entries.stream().filter(ServerSelectionList.OnlineServerEntry.class::isInstance).count();
@@ -64,13 +64,18 @@ public interface AbstractFolderEntry<T extends ObjectSelectionList<E>, E extends
         if (total != entries.size()) {
             details.add(FolderStyle.total(total));
         }
-        FolderStyle.text(context, name, FolderStyle.count(entries.size()), details, x, y, mouseX, mouseY);
-        FolderStyle.icon(context, getCustomIcon().orElse(null), getColor(), x, y, FolderStyle.ICON_SIZE);
-        renderEntry(context, index, y, x, mouseX, mouseY, hovered, listSize, true);
+        FolderStyle.text(graphics, name, FolderStyle.count(entries.size()), details, x, y, mouseX, mouseY);
+        FolderStyle.icon(graphics, getCustomIcon().orElse(null), getColor(), x, y, FolderStyle.ICON_SIZE);
+        renderEntry(graphics, index, y, x, mouseX, mouseY, hovered, listSize, true);
         Button buttonMoveInto = getButtonMoveInto();
         TidyFoldersOptions options = TidyFolders.getInstance().options;
         buttonMoveInto.setPosition(options.getValue(options.moveEntryIntoButtonX), y + options.moveEntryIntoButtonY.get());
-        buttonMoveInto.extractRenderState(context, mouseX, mouseY, tickDelta);
+        // 26.4 passes only the graphics, which knows the mouse and frame time
+        //? if >=26.4 {
+        /*buttonMoveInto.extractRenderState(graphics);
+        *///?} else {
+        buttonMoveInto.extractRenderState(graphics, mouseX, mouseY, partialTicks);
+        //?}
     }
 
     /**

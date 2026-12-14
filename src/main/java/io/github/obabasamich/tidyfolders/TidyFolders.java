@@ -2,6 +2,7 @@ package io.github.obabasamich.tidyfolders;
 
 import io.github.obabasamich.tidyfolders.api.EntryType;
 import io.github.obabasamich.tidyfolders.mixin.WorldSelectionListMixin;
+import io.github.obabasamich.tidyfolders.gui.IconPixels;
 import io.github.obabasamich.tidyfolders.mixin.accessor.FaviconTextureAccessor;
 import io.github.obabasamich.tidyfolders.mixin.accessor.NativeImageInvoker;
 import io.github.obabasamich.tidyfolders.option.TidyFoldersOptions;
@@ -38,6 +39,9 @@ public class TidyFolders {
     public static final Identifier OPTIONS_BUTTON_ENABLED = Identifier.fromNamespaceAndPath(MOD_ID, "options/enabled");
     public static final Identifier OPTIONS_BUTTON_DISABLED = Identifier.fromNamespaceAndPath(MOD_ID, "options/disabled");
     public static final Identifier OPTIONS_BUTTON_FOCUSED = Identifier.fromNamespaceAndPath(MOD_ID, "options/focused");
+    // Screen's own constants are private since 26.4
+    public static final Identifier INWORLD_HEADER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/inworld_header_separator.png");
+    public static final Identifier INWORLD_FOOTER_SEPARATOR = Identifier.withDefaultNamespace("textures/gui/inworld_footer_separator.png");
     public static final Tooltip MOVE_ENTRY_INTO_TOOLTIP = Tooltip.create(Component.translatable(MOD_ID + ":folder.moveInto"));
     public static final Tooltip MOVE_ENTRY_BACK_TOOLTIP = Tooltip.create(Component.translatable(MOD_ID + ":folder.moveBack"));
     private static TidyFolders instance;
@@ -97,20 +101,21 @@ public class TidyFolders {
     }
 
     public static @Nullable NativeImage copyCustomIcon(@NotNull FaviconTexture oldCustomIconTexture) {
-        if (((FaviconTextureAccessor) oldCustomIconTexture).getTexture() == null) return null;
+        NativeImage oldImage = ((IconPixels) oldCustomIconTexture).tidyfolders$pixels();
+        if (oldImage == null) return null;
 
-        NativeImage oldImage = ((FaviconTextureAccessor) oldCustomIconTexture).getTexture().getPixels();
         NativeImage newImage = new NativeImage(oldImage.format(), oldImage.getWidth(), oldImage.getHeight(), false);
         newImage.copyFrom(oldImage);
         return newImage;
     }
 
     public static void writeCustomIcon(CompoundTag nbtEntry, @NotNull FaviconTexture customIconTexture) {
-        if (((FaviconTextureAccessor) customIconTexture).getTexture() == null) return;
+        NativeImage pixels = ((IconPixels) customIconTexture).tidyfolders$pixels();
+        if (pixels == null) return;
 
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         WritableByteChannel channel = Channels.newChannel(out);
-        ((NativeImageInvoker) (Object) ((FaviconTextureAccessor) customIconTexture).getTexture().getPixels()).invokeWriteToChannel(channel);
+        ((NativeImageInvoker) (Object) pixels).invokeWriteToChannel(channel);
         nbtEntry.putByteArray("customIcon", out.toByteArray());
     }
 }

@@ -39,6 +39,7 @@ stonecutter parameters {
         replace("getInstance().getToastManager()", "getInstance().gui.toastManager()")
     }
     replacements.string(current.parsed >= "26.4") {
+        replace("forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F)", "forUI(SoundEvents.UI_BUTTON_CLICK)")
         replace("import net.minecraft.client.renderer.RenderPipelines;", "import net.minecraft.client.gui.GuiPipeline;")
         replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
     }

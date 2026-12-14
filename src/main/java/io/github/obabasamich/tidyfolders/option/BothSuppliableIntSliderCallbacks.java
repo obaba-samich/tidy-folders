@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.NonNull;
 
 import java.util.Optional;
@@ -48,6 +47,15 @@ public record BothSuppliableIntSliderCallbacks(IntSupplier minSupplier, IntSuppl
         return maxSupplier.getAsInt();
     }
 
+    // 26.4 asks for a button factory instead of building the button here
+    //? if >=26.4 {
+    /*@Override
+    public OptionInstance.@NonNull ButtonFactory<Integer> buttonFactory() {
+        return (option, tooltipFactory, gameOptions, x, y, width, changeCallback) -> buttonType.get()
+                ? new OptionIntTextFieldWidgetImpl(x + 20, y, width - 20, 20, option, this, tooltipFactory)
+                : OptionInstance.IntRangeBase.super.buttonFactory().createButton(option, tooltipFactory, gameOptions, x, y, width, changeCallback);
+    }
+    *///?} else {
     @Override
     public @NonNull Function<OptionInstance<Integer>, AbstractWidget> createButton(OptionInstance.@NonNull TooltipSupplier<Integer> tooltipFactory, @NonNull Options gameOptions, int x, int y, int width,
             //? if >=26.1 {
@@ -62,10 +70,11 @@ public record BothSuppliableIntSliderCallbacks(IntSupplier minSupplier, IntSuppl
             return OptionInstance.IntRangeBase.super.createButton(tooltipFactory, gameOptions, x, y, width, changeCallback);
         }
     }
+    //?}
 
     @Override
     public @NonNull Optional<Integer> validateValue(@NonNull Integer integer) {
-        return Optional.of(Mth.clamp(integer, minInclusive(), maxInclusive()));
+        return Optional.of(Math.clamp(integer, minInclusive(), maxInclusive()));
     }
 
     @Override
