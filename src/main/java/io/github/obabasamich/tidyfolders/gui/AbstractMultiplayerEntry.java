@@ -118,7 +118,7 @@ public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry
 
     @Override
     public final void extractContent(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-        render(context, ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, tickDelta, name, ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList().tidyfolders_getCurrentEntries().size());
+        render(context, ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, tickDelta, name, ((MultiplayerServerListWidgetAccessor) ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList()).tidyfolders_getCurrentEntries().size());
     }
 
     /**
@@ -138,11 +138,11 @@ public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry
 
         if (input.hasShiftDown()) {
             ServerSelectionList serverListWidget = ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList();
-            int i = serverListWidget.tidyfolders_getCurrentEntries().indexOf(this);
+            int i = ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_getCurrentEntries().indexOf(this);
             if (i == -1) {
                 return true;
             }
-            if (input.isDown() && i < serverListWidget.tidyfolders_getCurrentEntries().size() - 1 || input.isUp() && i > 0) {
+            if (input.isDown() && i < ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_getCurrentEntries().size() - 1 || input.isUp() && i > 0) {
                 swapEntries(i, input.isDown() ? i + 1 : i - 1);
                 return true;
             }
@@ -167,12 +167,12 @@ public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry
             join();
             return true;
         }
-        int i = serverListWidget.tidyfolders_getCurrentEntries().indexOf(this);
+        int i = ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_getCurrentEntries().indexOf(this);
         if (i > 0 && mouseOverTopLeftQuarter(relX, relY, 32)) {
             swapEntries(i, i - 1);
             return true;
         }
-        if (i < serverListWidget.tidyfolders_getCurrentEntries().size() - 1 && mouseOverBottomLeftQuarter(relX, relY, 32)) {
+        if (i < ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_getCurrentEntries().size() - 1 && mouseOverBottomLeftQuarter(relX, relY, 32)) {
             swapEntries(i, i + 1);
             return true;
         }
@@ -192,7 +192,7 @@ public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry
      * @see io.github.obabasamich.tidyfolders.gui.MultiplayerServerListWidgetAccessor#tidyfolders_swapEntries(int, int) swapEntries(int, int)
      */
     private void swapEntries(int i, int j) {
-        ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList().tidyfolders_swapEntries(i, j);
+        ((MultiplayerServerListWidgetAccessor) ((JoinMultiplayerScreenAccessor) screen).getServerSelectionList()).tidyfolders_swapEntries(i, j);
     }
 
     @Override

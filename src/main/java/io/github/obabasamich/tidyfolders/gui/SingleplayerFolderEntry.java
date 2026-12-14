@@ -48,17 +48,17 @@ public class SingleplayerFolderEntry extends AbstractSingleplayerEntry implement
             WorldSelectionList levelList = ((SelectWorldScreenAccessor) screen).getList();
             WorldSelectionList.Entry entry = levelList.getSelected();
             if (entry instanceof WorldSelectionList.WorldListEntry worldEntry) {
-                levelList.tidyfolders_getWorlds().put(worldEntry, this);
+                ((WorldListWidgetAccessor) levelList).tidyfolders_getWorlds().put(worldEntry, this);
                 worldEntries.add(worldEntry);
                 TidyFolders.sortWorldEntries(worldEntries);
-                levelList.tidyfolders_getCurrentWorldEntries().remove(worldEntry);
+                ((WorldListWidgetAccessor) levelList).tidyfolders_getCurrentWorldEntries().remove(worldEntry);
             } else if (entry instanceof AbstractSingleplayerEntry nonWorldEntry) {
                 nonWorldEntry.parent = this;
                 nonWorldEntries.add(nonWorldEntry);
-                levelList.tidyfolders_getCurrentNonWorldEntries().remove(nonWorldEntry);
+                ((WorldListWidgetAccessor) levelList).tidyfolders_getCurrentNonWorldEntries().remove(nonWorldEntry);
             }
             levelList.setSelected(null);
-            levelList.tidyfolders_updateAndSave();
+            ((WorldListWidgetAccessor) levelList).tidyfolders_updateAndSave();
         }).width(20).tooltip(TidyFolders.MOVE_ENTRY_INTO_TOOLTIP).build();
     }
 
@@ -92,7 +92,7 @@ public class SingleplayerFolderEntry extends AbstractSingleplayerEntry implement
     @Override
     public void entrySelectionConfirmed(WorldSelectionList levelList) {
         super.entrySelectionConfirmed(levelList);
-        levelList.tidyfolders_setCurrentFolder(this);
+        ((WorldListWidgetAccessor) levelList).tidyfolders_setCurrentFolder(this);
     }
 
     /**

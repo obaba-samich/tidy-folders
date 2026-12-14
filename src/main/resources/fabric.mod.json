@@ -33,12 +33,6 @@
     "tidyfolders.mixins.json"
   ],
   "accessWidener": "tidyfolders.accesswidener",
-  "custom": {
-    "loom:injected_interfaces": {
-      "net/minecraft/client/gui/screens/worldselection/WorldSelectionList": ["io/github/obabasamich/tidyfolders/gui/WorldListWidgetAccessor"],
-      "net/minecraft/client/gui/screens/multiplayer/ServerSelectionList": ["io/github/obabasamich/tidyfolders/gui/MultiplayerServerListWidgetAccessor"]
-    }
-  },
 
   "depends": {
     "fabricloader": ">=0.20.1",

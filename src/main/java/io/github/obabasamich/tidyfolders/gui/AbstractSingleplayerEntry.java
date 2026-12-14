@@ -108,7 +108,7 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
 
     @Override
     public final void extractContent(@NotNull GuiGraphicsExtractor context, int mouseX, int mouseY, boolean hovered, float tickDelta) {
-        render(context, ((SelectWorldScreenAccessor) screen).getList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, tickDelta, name, ((SelectWorldScreenAccessor) screen).getList().tidyfolders_getCurrentNonWorldEntries().size());
+        render(context, ((SelectWorldScreenAccessor) screen).getList().children().indexOf(this), getContentY(), getContentX(), mouseX, mouseY, hovered, tickDelta, name, ((WorldListWidgetAccessor) ((SelectWorldScreenAccessor) screen).getList()).tidyfolders_getCurrentNonWorldEntries().size());
     }
 
     /**
@@ -129,11 +129,11 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
         }
 
         if (input.hasShiftDown()) {
-            int i = levelList.tidyfolders_getCurrentNonWorldEntries().indexOf(this);
+            int i = ((WorldListWidgetAccessor) levelList).tidyfolders_getCurrentNonWorldEntries().indexOf(this);
             if (i == -1) {
                 return true;
             }
-            if (input.isDown() && i < levelList.tidyfolders_getCurrentNonWorldEntries().size() - 1 || input.isUp() && i > 0) {
+            if (input.isDown() && i < ((WorldListWidgetAccessor) levelList).tidyfolders_getCurrentNonWorldEntries().size() - 1 || input.isUp() && i > 0) {
                 swapEntries(i, input.isDown() ? i + 1 : i - 1);
             }
             return true;
@@ -158,12 +158,12 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
             entrySelectionConfirmed(levelList);
             return true;
         }
-        int i = levelList.tidyfolders_getCurrentNonWorldEntries().indexOf(this);
+        int i = ((WorldListWidgetAccessor) levelList).tidyfolders_getCurrentNonWorldEntries().indexOf(this);
         if (i > 0 && mouseOverTopLeftQuarter(relX, relY, 32)) {
             swapEntries(i, i - 1);
             return true;
         }
-        if (i < levelList.tidyfolders_getCurrentNonWorldEntries().size() - 1 && mouseOverBottomLeftQuarter(relX, relY, 32)) {
+        if (i < ((WorldListWidgetAccessor) levelList).tidyfolders_getCurrentNonWorldEntries().size() - 1 && mouseOverBottomLeftQuarter(relX, relY, 32)) {
             swapEntries(i, i + 1);
             return true;
         }
@@ -183,7 +183,7 @@ public abstract class AbstractSingleplayerEntry extends WorldSelectionList.Entry
      * @see WorldListWidgetAccessor#tidyfolders_swapEntries(int, int) swapEntries(int, int)
      */
     private void swapEntries(int i, int j) {
-        ((SelectWorldScreenAccessor) screen).getList().tidyfolders_swapEntries(i, j);
+        ((WorldListWidgetAccessor) ((SelectWorldScreenAccessor) screen).getList()).tidyfolders_swapEntries(i, j);
     }
 
     @Override

@@ -1,5 +1,7 @@
 package io.github.obabasamich.tidyfolders;
 
+import io.github.obabasamich.tidyfolders.gui.WorldListWidgetAccessor;
+import io.github.obabasamich.tidyfolders.gui.MultiplayerServerListWidgetAccessor;
 import io.github.obabasamich.tidyfolders.gui.*;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.platform.NativeImage;
@@ -127,7 +129,7 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
             WorldSelectionList list = (WorldSelectionList) getListWidget(client);
             SingleplayerFolderEntry inner = getListWidgetEntry(list, SingleplayerFolderEntry.class, 1);
             inner.entrySelectionConfirmed(list);
-            if (!getSearchBox(client).getValue().isEmpty() || list.tidyfolders_getCurrentFolder() != inner) {
+            if (!getSearchBox(client).getValue().isEmpty() || ((WorldListWidgetAccessor) list).tidyfolders_getCurrentFolder() != inner) {
                 throw new AssertionError("Opening a found folder didn't open it");
             }
         });
@@ -221,8 +223,8 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         context.runOnClient(client -> {
             ServerSelectionList list = (ServerSelectionList) getListWidget(client);
             MultiplayerFolderEntry inner = getListWidgetEntry(list, MultiplayerFolderEntry.class, 1);
-            list.tidyfolders_setCurrentFolder(inner);
-            if (!getSearchBox(client).getValue().isEmpty() || list.tidyfolders_getCurrentFolder() != inner) {
+            ((MultiplayerServerListWidgetAccessor) list).tidyfolders_setCurrentFolder(inner);
+            if (!getSearchBox(client).getValue().isEmpty() || ((MultiplayerServerListWidgetAccessor) list).tidyfolders_getCurrentFolder() != inner) {
                 throw new AssertionError("Opening a found folder didn't open it");
             }
         });

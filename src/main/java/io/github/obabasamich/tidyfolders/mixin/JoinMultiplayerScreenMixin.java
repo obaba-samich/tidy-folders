@@ -1,5 +1,6 @@
 package io.github.obabasamich.tidyfolders.mixin;
 
+import io.github.obabasamich.tidyfolders.gui.MultiplayerServerListWidgetAccessor;
 import io.github.obabasamich.tidyfolders.compatibility.Compatibility;
 import io.github.obabasamich.tidyfolders.gui.AbstractEntry;
 import io.github.obabasamich.tidyfolders.gui.FolderToolbar;
@@ -149,30 +150,30 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
             return;
         }
 
-        serverListWidget.tidyfolders_setPathWidget(tidyfolders_pathWidget);
-        serverListWidget.tidyfolders_setSearchBox(tidyfolders_searchBox);
+        ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_setPathWidget(tidyfolders_pathWidget);
+        ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_setSearchBox(tidyfolders_searchBox);
         tidyfolders_searchBox.setResponder(_ -> {
             serverListWidget.setSelected(null);
-            serverListWidget.tidyfolders_refresh();
+            ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_refresh();
             onSelectedChange();
         });
         original.call(serverListWidget, servers);
-        serverListWidget.tidyfolders_loadFile();
+        ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_loadFile();
 
         tidyfolders_toolbar = new FolderToolbar(this, new FolderToolbar.Target(
-                () -> serverListWidget.tidyfolders_setCurrentFolderToParent(),
+                () -> ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_setCurrentFolderToParent(),
                 () -> minecraft.gui.setScreen(lastScreen),
-                () -> serverListWidget.tidyfolders_isRootFolder(),
+                () -> ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_isRootFolder(),
                 () -> tidyfolders_canMoveSelectedBack(serverListWidget),
                 () -> tidyfolders_moveSelectedBack(serverListWidget),
-                () -> minecraft.gui.setScreen(new MultiplayerEditEntryScreen(this, this::tidyfolders_addEntry, type -> tidyfolders_newEntry = type.multiplayerEntry((JoinMultiplayerScreen) (Object) this, serverListWidget.tidyfolders_getCurrentFolder()))),
+                () -> minecraft.gui.setScreen(new MultiplayerEditEntryScreen(this, this::tidyfolders_addEntry, type -> tidyfolders_newEntry = type.multiplayerEntry((JoinMultiplayerScreen) (Object) this, ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_getCurrentFolder()))),
                 () -> serverListWidget.getSelected() instanceof AbstractMultiplayerEntry,
                 () -> {
                     if (serverListWidget.getSelected() instanceof AbstractMultiplayerEntry entry) {
                         minecraft.gui.setScreen(new MultiplayerEditEntryScreen(this, this::tidyfolders_editEntry, entry));
                     }
                 },
-                serverListWidget::tidyfolders_isSearching), this::addRenderableWidget);
+                ((MultiplayerServerListWidgetAccessor) serverListWidget)::tidyfolders_isSearching), this::addRenderableWidget);
     }
 
     @Unique
@@ -184,13 +185,13 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     @Unique
     private static void tidyfolders_moveSelectedBack(ServerSelectionList list) {
         ServerSelectionList.Entry entry = list.getSelected();
-        MultiplayerFolderEntry parentFolder = list.tidyfolders_getCurrentFolder().getParent();
+        MultiplayerFolderEntry parentFolder = ((MultiplayerServerListWidgetAccessor) list).tidyfolders_getCurrentFolder().getParent();
         if (entry instanceof AbstractMultiplayerEntry nonServerEntry) {
             nonServerEntry.setParent(parentFolder);
         }
         parentFolder.getEntries().add(entry);
-        list.tidyfolders_getCurrentEntries().remove(entry);
-        list.tidyfolders_updateAndSave();
+        ((MultiplayerServerListWidgetAccessor) list).tidyfolders_getCurrentEntries().remove(entry);
+        ((MultiplayerServerListWidgetAccessor) list).tidyfolders_updateAndSave();
     }
 
     /**
@@ -251,7 +252,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     @ModifyArg(method = "init", at = @At(value = "MIXINEXTRAS:EXPRESSION"))
     private Button.OnPress tidyfolders_modifyCancelButton(Button.OnPress cancelAction) {
         return button -> {
-            if (!serverSelectionList.tidyfolders_setCurrentFolderToParent()) cancelAction.onPress(button);
+            if (!((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_setCurrentFolderToParent()) cancelAction.onPress(button);
         };
     }
 
@@ -261,8 +262,8 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     @Unique
     private void tidyfolders_addEntry(boolean confirmedAction) {
         if (confirmedAction) {
-            serverSelectionList.tidyfolders_getCurrentEntries().add(tidyfolders_newEntry);
-            serverSelectionList.tidyfolders_updateAndSave();
+            ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_getCurrentEntries().add(tidyfolders_newEntry);
+            ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_updateAndSave();
             serverSelectionList.setSelected(tidyfolders_newEntry);
             tidyfolders_newEntry = null;
         }
@@ -287,14 +288,14 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
             if (nonServer instanceof MultiplayerFolderEntry folder) {
                 for (ServerSelectionList.Entry entry : folder.getEntries()) {
                     if (entry instanceof AbstractMultiplayerEntry nonServerEntry) {
-                        nonServerEntry.setParent(serverSelectionList.tidyfolders_getCurrentFolder());
+                        nonServerEntry.setParent(((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_getCurrentFolder());
                     }
-                    serverSelectionList.tidyfolders_getCurrentEntries().add(entry);
+                    ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_getCurrentEntries().add(entry);
                 }
             }
-            serverSelectionList.tidyfolders_getCurrentEntries().remove(nonServer);
+            ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_getCurrentEntries().remove(nonServer);
             serverSelectionList.setSelected(null);
-            serverSelectionList.tidyfolders_updateAndSave();
+            ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_updateAndSave();
         }
         minecraft.gui.setScreen(this);
     }
@@ -304,8 +305,8 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
      */
     @Inject(method = "addServerCallback", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList;updateOnlineServers(Lnet/minecraft/client/multiplayer/ServerList;)V", shift = At.Shift.AFTER))
     private void tidyfolders_addServer(boolean result, CallbackInfo ci) {
-        serverSelectionList.tidyfolders_getCurrentEntries().add(ServerSelectionListMixin.ServerEntryAccessor.create(serverSelectionList, (JoinMultiplayerScreen) (Object) this, editingServer));
-        serverSelectionList.tidyfolders_updateAndSave();
+        ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_getCurrentEntries().add(ServerSelectionListMixin.ServerEntryAccessor.create(serverSelectionList, (JoinMultiplayerScreen) (Object) this, editingServer));
+        ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_updateAndSave();
     }
 
     /**
@@ -313,8 +314,8 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
      */
     @Inject(method = "editServerCallback", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList;updateOnlineServers(Lnet/minecraft/client/multiplayer/ServerList;)V"))
     private void tidyfolders_editServer(boolean result, CallbackInfo ci) {
-        serverSelectionList.tidyfolders_getCurrentEntries().set(serverSelectionList.tidyfolders_getCurrentEntries().indexOf(serverSelectionList.getSelected()), ServerSelectionListMixin.ServerEntryAccessor.create(serverSelectionList, (JoinMultiplayerScreen) (Object) this, editingServer));
-        serverSelectionList.tidyfolders_updateAndSave();
+        ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_getCurrentEntries().set(((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_getCurrentEntries().indexOf(serverSelectionList.getSelected()), ServerSelectionListMixin.ServerEntryAccessor.create(serverSelectionList, (JoinMultiplayerScreen) (Object) this, editingServer));
+        ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_updateAndSave();
     }
 
     /**
@@ -322,8 +323,8 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
      */
     @Inject(method = "deleteCallback", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList;setSelected(Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList$Entry;)V"))
     private void tidyfolders_removeServer(boolean result, CallbackInfo ci) {
-        serverSelectionList.tidyfolders_getCurrentEntries().remove(serverSelectionList.getSelected());
-        serverSelectionList.tidyfolders_updateAndSave();
+        ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_getCurrentEntries().remove(serverSelectionList.getSelected());
+        ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_updateAndSave();
     }
 
     /**
@@ -341,7 +342,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
      */
     @Inject(method = "keyPressed", at = @At(value = "HEAD"), cancellable = true)
     private void tidyfolders_keyPressed(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
-        if (event.isEscape() && !shouldCloseOnEsc() && serverSelectionList.tidyfolders_setCurrentFolderToParent() && !Compatibility.essential_preventMultiplayerFeatures()) {
+        if (event.isEscape() && !shouldCloseOnEsc() && ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_setCurrentFolderToParent() && !Compatibility.essential_preventMultiplayerFeatures()) {
             cir.setReturnValue(true);
         }
     }
@@ -360,9 +361,9 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
         } else if (selectedEntry instanceof AbstractEntry<?, ?> abstractEntry) {
             abstractEntry.updateScreenButtonStates(joinButton, editButton, deleteButton, null);
         }
-        tidyfolders_buttonCancel.setMessage(serverSelectionList.tidyfolders_isRootFolder() ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK);
+        tidyfolders_buttonCancel.setMessage(((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_isRootFolder() ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK);
         tidyfolders_toolbar.update();
-        if (serverSelectionList.tidyfolders_isSearching()) {
+        if (((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_isSearching()) {
             // Folders found by search can only be opened: moving, editing and deleting work in the open folder
             for (ServerSelectionList.Entry entry : serverSelectionList.children()) {
                 if (entry instanceof MultiplayerFolderEntry folderEntry) {
@@ -375,7 +376,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
             }
             return;
         }
-        for (ServerSelectionList.Entry entry : serverSelectionList.tidyfolders_getCurrentEntries()) {
+        for (ServerSelectionList.Entry entry : ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_getCurrentEntries()) {
             if (entry instanceof MultiplayerFolderEntry folderEntry) {
                 folderEntry.updateButtonStates(selectedEntry);
             }
@@ -390,7 +391,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
         if (preventMultiplayerFeatures) {
             return;
         }
-        serverSelectionList.tidyfolders_saveFile();
+        ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_saveFile();
     }
 
     /**
@@ -400,7 +401,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
      */
     @Override
     public boolean shouldCloseOnEsc() {
-        return serverSelectionList.tidyfolders_isRootFolder();
+        return ((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_isRootFolder();
     }
 
     /**
@@ -408,7 +409,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
      */
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && !preventMultiplayerFeatures && tidyfolders_toolbar != null && !serverSelectionList.tidyfolders_isSearching()) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT && !preventMultiplayerFeatures && tidyfolders_toolbar != null && !((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_isSearching()) {
             tidyfolders_drag.press(serverSelectionList, event.x(), event.y(),
                     entry -> entry instanceof ServerSelectionList.OnlineServerEntry || entry instanceof AbstractMultiplayerEntry,
                     entry -> switch (entry) {

@@ -1,5 +1,6 @@
 package io.github.obabasamich.tidyfolders.mixin;
 
+import io.github.obabasamich.tidyfolders.gui.MultiplayerServerListWidgetAccessor;
 import net.minecraft.client.gui.screens.multiplayer.ServerSelectionList;
 import net.minecraft.client.multiplayer.ServerList;
 import org.spongepowered.asm.mixin.Final;
@@ -21,7 +22,7 @@ public abstract class ServerEntryMixin {
      */
     @Redirect(method = {"extractContent", "keyPressed", "mouseClicked"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ServerList;size()I"))
     private int tidyfolders_size(ServerList instance) {
-        return this$0.tidyfolders_getCurrentEntries().size();
+        return ((MultiplayerServerListWidgetAccessor) this$0).tidyfolders_getCurrentEntries().size();
     }
 
     /**
@@ -29,7 +30,7 @@ public abstract class ServerEntryMixin {
      */
     @Inject(method = "swap", at = @At(value = "HEAD"), cancellable = true)
     private void tidyfolders_swapEntries(int i, int j, CallbackInfo ci) {
-        this$0.tidyfolders_swapEntries(i, j);
+        ((MultiplayerServerListWidgetAccessor) this$0).tidyfolders_swapEntries(i, j);
         ci.cancel();
     }
 }

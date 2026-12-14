@@ -1,5 +1,6 @@
 package io.github.obabasamich.tidyfolders.mixin;
 
+import io.github.obabasamich.tidyfolders.gui.WorldListWidgetAccessor;
 import io.github.obabasamich.tidyfolders.TidyFolders;
 import io.github.obabasamich.tidyfolders.gui.AbstractEntry;
 import io.github.obabasamich.tidyfolders.gui.FolderToolbar;
@@ -112,14 +113,14 @@ public abstract class SelectWorldScreenMixin extends Screen {
      */
     @Inject(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/worldselection/SelectWorldScreen;createFooterButtons(Ljava/util/function/Consumer;Lnet/minecraft/client/gui/screens/worldselection/WorldSelectionList;)V"))
     private void tidyfolders_addButtons(CallbackInfo ci) {
-        list.tidyfolders_setPathWidget(tidyfolders_pathWidget);
+        ((WorldListWidgetAccessor) list).tidyfolders_setPathWidget(tidyfolders_pathWidget);
         tidyfolders_toolbar = new FolderToolbar(this, new FolderToolbar.Target(
-                () -> list.tidyfolders_setCurrentFolderToParent(),
+                () -> ((WorldListWidgetAccessor) list).tidyfolders_setCurrentFolderToParent(),
                 () -> minecraft.gui.setScreen(lastScreen),
-                () -> list.tidyfolders_isRootFolder(),
+                () -> ((WorldListWidgetAccessor) list).tidyfolders_isRootFolder(),
                 () -> list.getSelected() != null,
                 () -> tidyfolders_moveSelectedBack(),
-                () -> minecraft.gui.setScreen(new SingleplayerEditEntryScreen(this, this::tidyfolders_addEntry, type -> tidyfolders_newEntry = type.singleplayerEntry((SelectWorldScreen) (Object) this, list.tidyfolders_getCurrentFolder()))),
+                () -> minecraft.gui.setScreen(new SingleplayerEditEntryScreen(this, this::tidyfolders_addEntry, type -> tidyfolders_newEntry = type.singleplayerEntry((SelectWorldScreen) (Object) this, ((WorldListWidgetAccessor) list).tidyfolders_getCurrentFolder()))),
                 () -> list.getSelected() instanceof AbstractSingleplayerEntry,
                 () -> {
                     if (list.getSelected() instanceof AbstractSingleplayerEntry entry) {
@@ -132,19 +133,19 @@ public abstract class SelectWorldScreenMixin extends Screen {
     @Unique
     private void tidyfolders_moveSelectedBack() {
         WorldSelectionList.Entry entry = list.getSelected();
-        SingleplayerFolderEntry parentFolder = list.tidyfolders_getCurrentFolder().getParent();
+        SingleplayerFolderEntry parentFolder = ((WorldListWidgetAccessor) list).tidyfolders_getCurrentFolder().getParent();
         if (entry instanceof WorldSelectionList.WorldListEntry worldEntry) {
-            list.tidyfolders_getWorlds().put(worldEntry, parentFolder);
+            ((WorldListWidgetAccessor) list).tidyfolders_getWorlds().put(worldEntry, parentFolder);
             parentFolder.getWorldEntries().add(worldEntry);
             TidyFolders.sortWorldEntries(parentFolder.getWorldEntries());
-            list.tidyfolders_getCurrentWorldEntries().remove(worldEntry);
+            ((WorldListWidgetAccessor) list).tidyfolders_getCurrentWorldEntries().remove(worldEntry);
         } else if (entry instanceof AbstractSingleplayerEntry nonWorldEntry) {
             nonWorldEntry.setParent(parentFolder);
             parentFolder.getNonWorldEntries().add(nonWorldEntry);
-            list.tidyfolders_getCurrentNonWorldEntries().remove(nonWorldEntry);
+            ((WorldListWidgetAccessor) list).tidyfolders_getCurrentNonWorldEntries().remove(nonWorldEntry);
         }
         list.setSelected(null);
-        list.tidyfolders_updateAndSave();
+        ((WorldListWidgetAccessor) list).tidyfolders_updateAndSave();
     }
 
     /**
@@ -165,7 +166,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
     private Button.OnPress tidyfolders_modifySelectButton(Button.OnPress selectAction) {
         return button -> {
             if (list.getSelected() instanceof SingleplayerFolderEntry folderEntry) {
-                list.tidyfolders_setCurrentFolder(folderEntry);
+                ((WorldListWidgetAccessor) list).tidyfolders_setCurrentFolder(folderEntry);
             } else selectAction.onPress(button);
         };
     }
@@ -218,7 +219,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
     @ModifyArg(method = "createFooterButtons", at = @At("MIXINEXTRAS:EXPRESSION"))
     private Button.OnPress tidyfolders_modifyCancelButton(Button.OnPress cancelAction) {
         return button -> {
-            if (!list.tidyfolders_setCurrentFolderToParent()) cancelAction.onPress(button);
+            if (!((WorldListWidgetAccessor) list).tidyfolders_setCurrentFolderToParent()) cancelAction.onPress(button);
         };
     }
 
@@ -228,8 +229,8 @@ public abstract class SelectWorldScreenMixin extends Screen {
     @Unique
     private void tidyfolders_addEntry(boolean confirmedAction) {
         if (confirmedAction) {
-            list.tidyfolders_getCurrentNonWorldEntries().add(tidyfolders_newEntry);
-            list.tidyfolders_updateAndSave();
+            ((WorldListWidgetAccessor) list).tidyfolders_getCurrentNonWorldEntries().add(tidyfolders_newEntry);
+            ((WorldListWidgetAccessor) list).tidyfolders_updateAndSave();
             list.setSelected(tidyfolders_newEntry);
             tidyfolders_newEntry = null;
         }
@@ -252,18 +253,18 @@ public abstract class SelectWorldScreenMixin extends Screen {
         if (confirmedAction && list.getSelected() instanceof AbstractSingleplayerEntry nonWorld) {
             if (nonWorld instanceof SingleplayerFolderEntry folder) {
                 for (AbstractSingleplayerEntry nonWorldEntry : folder.getNonWorldEntries()) {
-                    nonWorldEntry.setParent(list.tidyfolders_getCurrentFolder());
-                    list.tidyfolders_getCurrentNonWorldEntries().add(nonWorldEntry);
+                    nonWorldEntry.setParent(((WorldListWidgetAccessor) list).tidyfolders_getCurrentFolder());
+                    ((WorldListWidgetAccessor) list).tidyfolders_getCurrentNonWorldEntries().add(nonWorldEntry);
                 }
                 for (WorldSelectionList.WorldListEntry worldEntry : folder.getWorldEntries()) {
-                    list.tidyfolders_getWorlds().put(worldEntry, list.tidyfolders_getCurrentFolder());
-                    list.tidyfolders_getCurrentWorldEntries().add(worldEntry);
+                    ((WorldListWidgetAccessor) list).tidyfolders_getWorlds().put(worldEntry, ((WorldListWidgetAccessor) list).tidyfolders_getCurrentFolder());
+                    ((WorldListWidgetAccessor) list).tidyfolders_getCurrentWorldEntries().add(worldEntry);
                 }
-                TidyFolders.sortWorldEntries(list.tidyfolders_getCurrentWorldEntries());
+                TidyFolders.sortWorldEntries(((WorldListWidgetAccessor) list).tidyfolders_getCurrentWorldEntries());
             }
-            list.tidyfolders_getCurrentNonWorldEntries().remove(nonWorld);
+            ((WorldListWidgetAccessor) list).tidyfolders_getCurrentNonWorldEntries().remove(nonWorld);
             list.setSelected(null);
-            list.tidyfolders_updateAndSave();
+            ((WorldListWidgetAccessor) list).tidyfolders_updateAndSave();
         }
         minecraft.gui.setScreen(this);
     }
@@ -276,7 +277,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
      */
     @Override
     public boolean keyPressed(KeyEvent input) {
-        return input.isEscape() && !shouldCloseOnEsc() && list.tidyfolders_setCurrentFolderToParent() || super.keyPressed(input);
+        return input.isEscape() && !shouldCloseOnEsc() && ((WorldListWidgetAccessor) list).tidyfolders_setCurrentFolderToParent() || super.keyPressed(input);
     }
 
     /**
@@ -291,7 +292,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
             abstractEntry.updateScreenButtonStates(playWorldButton, editButton, deleteButton, recreateButton);
         }
         tidyfolders_toolbar.update();
-        tidyfolders_buttonCancel.setMessage(list.tidyfolders_isRootFolder() ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK);
+        tidyfolders_buttonCancel.setMessage(((WorldListWidgetAccessor) list).tidyfolders_isRootFolder() ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK);
         if (!searchBox.getValue().isEmpty()) {
             // Folders found by search can only be opened: moving, editing and deleting work in the open folder
             for (WorldSelectionList.Entry entry : list.children()) {
@@ -305,7 +306,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
             }
             return;
         }
-        for (AbstractSingleplayerEntry nonWorldEntry : list.tidyfolders_getCurrentNonWorldEntries()) {
+        for (AbstractSingleplayerEntry nonWorldEntry : ((WorldListWidgetAccessor) list).tidyfolders_getCurrentNonWorldEntries()) {
             nonWorldEntry.updateButtonStates(selectedEntry);
         }
     }
@@ -316,7 +317,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
     @Inject(method = "removed", at = @At("HEAD"))
     private void tidyfolders_removed(CallbackInfo ci) {
         if (list != null) {
-            list.tidyfolders_saveFile();
+            ((WorldListWidgetAccessor) list).tidyfolders_saveFile();
         }
     }
 
@@ -335,7 +336,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
      */
     @Override
     public boolean shouldCloseOnEsc() {
-        return list.tidyfolders_isRootFolder();
+        return ((WorldListWidgetAccessor) list).tidyfolders_isRootFolder();
     }
 
     /**

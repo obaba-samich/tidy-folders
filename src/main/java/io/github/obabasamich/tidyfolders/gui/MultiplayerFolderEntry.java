@@ -55,8 +55,8 @@ public class MultiplayerFolderEntry extends AbstractMultiplayerEntry implements 
                     nonServerEntry.parent = this;
                 }
                 entries.add(entry);
-                serverListWidget.tidyfolders_getCurrentEntries().remove(entry);
-                serverListWidget.tidyfolders_updateAndSave();
+                ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_getCurrentEntries().remove(entry);
+                ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_updateAndSave();
             }
         }).width(20).tooltip(TidyFolders.MOVE_ENTRY_INTO_TOOLTIP).build();
     }
@@ -80,7 +80,7 @@ public class MultiplayerFolderEntry extends AbstractMultiplayerEntry implements 
     @Override
     public void entrySelectionConfirmed(ServerSelectionList serverListWidget) {
         super.entrySelectionConfirmed(serverListWidget);
-        serverListWidget.tidyfolders_setCurrentFolder(this);
+        ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_setCurrentFolder(this);
     }
 
     /// @see ServerSelectionList.OnlineServerEntry#extractContent(GuiGraphicsExtractor, int, int, boolean, float)
