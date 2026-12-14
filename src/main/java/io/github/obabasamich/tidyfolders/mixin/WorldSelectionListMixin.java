@@ -226,6 +226,10 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
             switch (type) {
                 case "minecraft:world" -> {
                     int index = Collections.binarySearch(levels, new LevelSummary(null, LevelVersionInvoker.create(0, nbtEntry.getLongOr("lastPlayed", 0), null, 0, null, false), nbtEntry.getStringOr("name", ""), false, false, false, false, null));
+                    if (index < 0) {
+                        // Played without the mod, the last played time no longer matches; the world's folder name is unique
+                        index = tidyfolders_indexOfLevel(levels, nbtEntry.getStringOr("name", ""));
+                    }
                     if (index >= 0) {
                         WorldSelectionList.WorldListEntry worldEntry = ((WorldSelectionList) (Object) this).new WorldListEntry((WorldSelectionList) (Object) this, levels.get(index));
                         tidyfolders_worlds.put(worldEntry, folder);
@@ -422,6 +426,16 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
 
     @Unique
     private String tidyfolders_lastSearch = "";
+
+    @Unique
+    private static int tidyfolders_indexOfLevel(List<LevelSummary> levels, String levelId) {
+        for (int i = 0; i < levels.size(); i++) {
+            if (levels.get(i).getLevelId().equals(levelId)) {
+                return i;
+            }
+        }
+        return -1;
+    }
 
     @Unique
     private void tidyfolders_addFoundFolders(SingleplayerFolderEntry folder, String search) {

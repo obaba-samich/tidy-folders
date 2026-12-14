@@ -200,6 +200,13 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
                 case "minecraft:server" -> {
                     if (!nbtEntry.getBooleanOr("hidden", false)) {
                         int index = Collections.binarySearch(serversSorted, ServerEntryAccessor.create((ServerSelectionList) (Object) this, screen, new ServerData(nbtEntry.getStringOr("name", ""), nbtEntry.getStringOr("ip", ""), null)), serverEntryComparator);
+                        if (index < 0) {
+                            // Renamed without the mod: the address still matches. Moved to a new address: the name does.
+                            index = tidyfolders_indexOfServer(serversSorted, server -> server.ip.equals(nbtEntry.getStringOr("ip", "")));
+                        }
+                        if (index < 0) {
+                            index = tidyfolders_indexOfServer(serversSorted, server -> server.name.equals(nbtEntry.getStringOr("name", "")));
+                        }
                         if (index >= 0) {
                             folder.getEntries().add(serversSorted.remove(index));
                         }
@@ -319,6 +326,24 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
                 servers.add(server);
             }
         }
+    }
+
+    /**
+     * The one server left over with a matching address or name. Two or more matching would be a guess, which could
+     * swap servers between folders, so they are left in the open folder instead.
+     */
+    @Unique
+    private static int tidyfolders_indexOfServer(List<ServerSelectionList.OnlineServerEntry> servers, java.util.function.Predicate<ServerData> matches) {
+        int found = -1;
+        for (int i = 0; i < servers.size(); i++) {
+            if (matches.test(servers.get(i).getServerData())) {
+                if (found >= 0) {
+                    return -1;
+                }
+                found = i;
+            }
+        }
+        return found;
     }
 
     @Override

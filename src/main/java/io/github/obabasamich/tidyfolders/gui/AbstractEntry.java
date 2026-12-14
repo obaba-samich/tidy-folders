@@ -83,6 +83,8 @@ public interface AbstractEntry<T extends ObjectSelectionList<E>, E extends Objec
     default void renderSectionEntry(GuiGraphicsExtractor context, int index, int y, int x, int mouseX, int mouseY, boolean hovered, String name, int listSize) {
         context.text(client.font, name, x + 32 + 3, y + 1, 0xFFFFFFFF);
         context.text(client.font, EntryType.SECTION.text(), x + 32 + 3, y + 12, 0xFF808080);
+        // Sections can get an icon in the edit screen like folders, so it is drawn too
+        getCustomIcon().ifPresent(icon -> context.blit(RenderPipelines.GUI_TEXTURED, icon, x, y, 0, 0, 32, 32, 32, 32, 32, 32));
         renderEntry(context, index, y, x, mouseX, mouseY, hovered, listSize, false);
     }
 

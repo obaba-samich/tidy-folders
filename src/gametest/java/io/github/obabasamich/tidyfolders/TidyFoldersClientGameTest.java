@@ -12,6 +12,7 @@ import net.fabricmc.fabric.mixin.client.gametest.gui.ScreenAccessor;
 import net.minecraft.Optionull;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractWidget;
+import net.minecraft.nbt.CompoundTag;
 import io.github.obabasamich.tidyfolders.pack.PackFolderScreen;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.ObjectSelectionList;
@@ -71,9 +72,20 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
         clickListWidgetEntry(context, SingleplayerSectionEntry.class, 0);
         context.assertScreenshotEquals(TestScreenshotComparisonOptions.of("select-world-screen-folder-reordered").save());
 
-        // Navigate back to the title screen and back to the folder
+        // Navigate back to the title screen and back to the folder. Meanwhile the world is "played without the mod":
+        // its saved last played time no longer matches, and it must still be found by its folder name.
         context.clickScreenButton("gui.back");
         context.clickScreenButton("gui.cancel");
+        context.runOnClient(client -> {
+            try {
+                Path gameDir = client.gameDirectory.toPath();
+                CompoundTag root = FolderStore.read(gameDir, FolderStore.WORLDS);
+                setLastPlayed(root, 1L);
+                FolderStore.write(gameDir, FolderStore.WORLDS, root);
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        });
         context.clickScreenButton("menu.singleplayer");
         context.waitTick();
         clickListWidgetEntry(context, SingleplayerFolderEntry.class, 33);
@@ -433,6 +445,17 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
             client.gui.screen().mouseReleased(new MouseButtonEvent(to.x, to.y, left));
         });
         context.waitTicks(2);
+    }
+
+    private static void setLastPlayed(CompoundTag folder, long lastPlayed) {
+        for (net.minecraft.nbt.Tag tag : folder.getListOrEmpty("entries")) {
+            if (tag instanceof CompoundTag entry) {
+                if (entry.getStringOr("type", "").equals("minecraft:world")) {
+                    entry.putLong("lastPlayed", lastPlayed);
+                }
+                setLastPlayed(entry, lastPlayed);
+            }
+        }
     }
 
     private static EditBox getSearchBox(Minecraft client) {
