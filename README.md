@@ -1,7 +1,33 @@
 # Tidy Folders
 
-Folders for your **worlds**, **servers** and **resource packs**, with one look and the same controls on all three
-screens. Client-side Fabric mod for Minecraft 26.3.
+Folders for your **worlds**, **servers** and **resource packs** in Minecraft 26.3, with one look and the same controls
+on all three screens. Client-side Fabric mod.
+
+| Worlds | Servers (search) | Resource packs |
+| --- | --- | --- |
+| ![World folders](docs/screenshots/worlds.png) | ![Searching servers and folders](docs/screenshots/servers-search.png) | ![Resource pack folders with a colored folder](docs/screenshots/resource-packs.png) |
+
+- Folders inside folders, plus sections and separators on the world and server screens
+- Drag and drop entries into folders
+- Folder colors, custom folder icons and item counts
+- Search through every folder at once (the server screen gets a search box too)
+- Reopens the folder you were last in
+- Resource pack folders are real folders on disk, so they also work in your file manager
+- Automatic backups of the folder files
+
+## Install
+
+1. Install [Fabric Loader](https://fabricmc.net/use/) 0.20.1 or newer for **Minecraft 26.3** (Java 25, which the
+   launcher provides).
+2. Download `tidy-folders-<version>+26.3.jar` from the [latest release](https://github.com/obaba-samich/tidy-folders/releases/latest).
+   Use the plain jar, not the `-sources` one.
+3. Put it in the `mods` folder of your game or instance.
+
+Fabric API isn't needed. [Mod Menu](https://modrinth.com/mod/modmenu) is optional and adds an options button in the
+mod list; the options are also behind the sliders icon at the top right of each screen. It only changes your own menus, so it works on any
+server.
+
+### Coming from Folders! or Organize
 
 Tidy Folders is a merge of two mods:
 
@@ -10,8 +36,11 @@ Tidy Folders is a merge of two mods:
 - **Organize** by **Creeperkatze**: resource pack folders made from real folders inside `resourcepacks/`.
   https://github.com/creeperkatze/mc-mods/tree/main/organize
 
-All the credit for the original work goes to them. Don't install either original mod alongside this one: Tidy Folders
-replaces both, and Fabric refuses to start with them together.
+All the credit for the original work goes to them. **Remove both originals** from your mods folder before adding Tidy
+Folders: it replaces them, and Fabric refuses to start with them together. Your folders carry over without any steps:
+Tidy Folders reads the same `organizable_worlds.dat`, `organizable_servers.dat` and `resourcepacks/` folders, and
+Folders!' button settings. If you go back to Folders!, your world and server folders are still there; only the extras
+(colors, remembered pack folder) are ignored.
 
 ## Controls (same on every screen)
 
@@ -70,10 +99,27 @@ the total including nested folders in the tooltip. A folder can get a color, whi
 - Button positions are read from Folders!' `config/organizableplayscreens.json` the first time and saved to
   `config/tidyfolders.json`.
 
+## Problems and questions
+
+- **A world or server landed in the wrong folder.** Worlds and servers are matched to their folder by name, so a server
+  renamed outside the game is looked up by its address instead. If it still ends up loose, drag it back. To undo a bigger
+  mistake, restore a backup (see Backups).
+- **A resource pack won't move.** Enabled packs, and folders holding them, stay where they are, because moving one
+  changes its id and Minecraft would turn it off. Disable it, move it, enable it again.
+- **Folder buttons are in the way of another mod's buttons.** Move them in the options (sliders icon, top right), Button Options.
+
+Found a bug? [Open an issue](https://github.com/obaba-samich/tidy-folders/issues) with your Minecraft and mod versions,
+your other mods, and `logs/latest.log`.
+
 ## Building
 
 JDK 25, then `./gradlew build`. The jar is in `build/libs/`. `./gradlew runClientGameTest` runs the in-game test of all
 three screens in a throwaway instance under `build/run/`.
+
+## Disclosure
+
+The merge and the new features were written with help from an AI assistant (Claude). It is tested by unit tests and an
+in-game test that drives all three screens, but please report anything odd.
 
 ## License
 
