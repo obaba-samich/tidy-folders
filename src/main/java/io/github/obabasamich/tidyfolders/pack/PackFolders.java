@@ -205,29 +205,52 @@ public final class PackFolders {
     }
 
     /**
-     * The pack file of the entry selected in the available list, if it is a pack of the open folder that is not
-     * enabled. Enabled packs are not moved, because moving changes their id and the game would turn them off.
+     * The file or folder behind the entry selected in the available list, if it can be moved.
      */
-    public static @Nullable Path selectedPackFile(PackSelectionScreen screen) {
-        PackSelectionScreenAccessor accessor = (PackSelectionScreenAccessor) screen;
-        TransferableSelectionList available = accessor.tidyfolders$getAvailablePackList();
-        if (available == null || !(available.getSelected() instanceof TransferableSelectionList.PackEntry entry)) {
-            return null;
-        }
-        String id = entry.getPackId();
-        if (!id.startsWith(FILE_PREFIX)) {
-            return null;
-        }
-        Path packDir = accessor.tidyfolders$getPackDir().toAbsolutePath().normalize();
-        Path file = packDir.resolve(id.substring(FILE_PREFIX.length())).normalize();
-        return file.startsWith(packDir) && Files.exists(file, LinkOption.NOFOLLOW_LINKS) ? file : null;
+    public static @Nullable Path selectedFile(PackSelectionScreen screen) {
+        TransferableSelectionList available = ((PackSelectionScreenAccessor) screen).tidyfolders$getAvailablePackList();
+        return available == null ? null : fileOf(screen, available.getSelected());
     }
 
     /**
-     * Moves the selected pack into a folder of the pack directory and reloads the lists.
+     * The file or folder behind an entry of the available list, if it can be moved: a pack that is not enabled, or a
+     * folder without enabled packs in it. Enabled packs are not moved, because moving changes their id and the game
+     * would turn them off.
      */
-    public static void moveSelectedPack(PackSelectionScreen screen, String targetFolder) {
-        Path file = selectedPackFile(screen);
+    public static @Nullable Path fileOf(PackSelectionScreen screen, TransferableSelectionList.@Nullable Entry entry) {
+        PackSelectionScreenAccessor accessor = (PackSelectionScreenAccessor) screen;
+        Path packDir = accessor.tidyfolders$getPackDir().toAbsolutePath().normalize();
+        String relative;
+        if (entry instanceof PackFolderEntry folder) {
+            String path = folder.getFolder();
+            if (accessor.tidyfolders$getModel().getSelected().map(PackFolders::folderOf).anyMatch(inside -> inside.equals(path) || inside.startsWith(path + "/"))) {
+                return null;
+            }
+            relative = path;
+        } else if (entry instanceof TransferableSelectionList.PackEntry pack && pack.getPackId().startsWith(FILE_PREFIX)) {
+            relative = pack.getPackId().substring(FILE_PREFIX.length());
+        } else {
+            return null;
+        }
+        Path file = packDir.resolve(relative).normalize();
+        return !file.equals(packDir) && file.startsWith(packDir) && Files.exists(file, LinkOption.NOFOLLOW_LINKS) ? file : null;
+    }
+
+    /**
+     * Moves the selected pack or folder into a folder of the pack directory and reloads the lists.
+     */
+    public static void moveSelected(PackSelectionScreen screen, String targetFolder) {
+        TransferableSelectionList available = ((PackSelectionScreenAccessor) screen).tidyfolders$getAvailablePackList();
+        if (available != null) {
+            moveEntry(screen, available.getSelected(), targetFolder);
+        }
+    }
+
+    /**
+     * Moves a pack or folder of the available list into a folder of the pack directory and reloads the lists.
+     */
+    public static void moveEntry(PackSelectionScreen screen, TransferableSelectionList.@Nullable Entry entry, String targetFolder) {
+        Path file = fileOf(screen, entry);
         if (file == null) {
             return;
         }

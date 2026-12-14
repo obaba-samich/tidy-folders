@@ -115,8 +115,8 @@ public abstract class PackSelectionScreenMixin extends Screen implements PackFol
                 },
                 this::onClose,
                 () -> this.tidyfolders$folder.isEmpty(),
-                () -> PackFolders.selectedPackFile(screen) != null,
-                () -> PackFolders.moveSelectedPack(screen, PackFolders.parent(this.tidyfolders$folder)),
+                () -> PackFolders.selectedFile(screen) != null,
+                () -> PackFolders.moveSelected(screen, PackFolders.parent(this.tidyfolders$folder)),
                 () -> this.minecraft.gui.setScreen(new FolderNameScreen(this, name -> {
                     PackFolders.createFolder(this.packDir.resolve(this.tidyfolders$folder), name);
                     ((PackSelectionScreenAccessor) screen).tidyfolders$reload();

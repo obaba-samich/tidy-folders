@@ -236,9 +236,35 @@ public class TidyFoldersClientGameTest implements FabricClientGameTest {
             throw new AssertionError("A move replaced an existing pack");
         }
 
-        // Back to the root and make a new folder
+        // Back to the root
         clickScreenButton(context, "←");
         context.waitTicks(2);
+
+        // Folders nest: move a folder into another one with its "+" button, then back out with "←+"
+        writePack(packDir.resolve("Inner").resolve("deep"));
+        context.runOnClient(client -> ((PackSelectionScreenAccessor) client.gui.screen()).tidyfolders$reload());
+        context.waitTicks(2);
+        context.runOnClient(client -> {
+            getAvailableList(client).setSelected(getPackFolder(client, "Inner"));
+            Button moveInto = getPackFolder(client, "Faithful").getButtonMoveInto();
+            moveInto.onClick(new MouseButtonEvent(moveInto.getX(), moveInto.getY(), new MouseButtonInfo(InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
+        });
+        context.waitTicks(2);
+        if (!Files.isDirectory(packDir.resolve("Faithful").resolve("Inner").resolve("deep"))) {
+            throw new AssertionError("The folder was not moved into the other folder");
+        }
+        context.runOnClient(client -> PackFolders.open((PackSelectionScreen) client.gui.screen(), "Faithful"));
+        context.waitTicks(2);
+        context.runOnClient(client -> getAvailableList(client).setSelected(getPackFolder(client, "Inner")));
+        clickScreenButton(context, "←+");
+        context.waitTicks(2);
+        if (!Files.isDirectory(packDir.resolve("Inner").resolve("deep"))) {
+            throw new AssertionError("The folder was not moved back out");
+        }
+        clickScreenButton(context, "←");
+        context.waitTicks(2);
+
+        // Make a new folder
         clickScreenButton(context, "+");
         context.waitForScreen(FolderNameScreen.class);
         context.clickScreenButton("gui.done");

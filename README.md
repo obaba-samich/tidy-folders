@@ -24,6 +24,9 @@ replaces both, and Fabric refuses to start with them together.
 | `+` on a folder row | Move the selected entry into that folder. |
 | Arrow on the right half of a folder icon, double-click, Enter | Open the folder. |
 
+Folders can go inside folders on all three screens: select a folder and use `+` on another folder, or `←+`, to move
+it. A resource pack folder that holds enabled packs stays put, for the same reason as below.
+
 Resource packs also keep Organize's shift-click on a folder icon to enable or disable every pack inside it. Enabled packs
 are not moved, because moving a pack changes its id and the game would turn it off.
 

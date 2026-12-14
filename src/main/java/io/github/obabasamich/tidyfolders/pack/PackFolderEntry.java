@@ -50,8 +50,15 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
         this.icon = icon;
         this.packs = List.copyOf(packs);
         this.folders = folders;
-        this.moveInto = Button.builder(Component.nullToEmpty("+"), _ -> PackFolders.moveSelectedPack(screen, folder))
+        this.moveInto = Button.builder(Component.nullToEmpty("+"), _ -> PackFolders.moveSelected(screen, folder))
                 .width(20).tooltip(TidyFolders.MOVE_ENTRY_INTO_TOOLTIP).build();
+    }
+
+    /**
+     * The path of this folder inside the pack directory, like "Faithful/Old".
+     */
+    public String getFolder() {
+        return folder;
     }
 
     /**
@@ -94,7 +101,7 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
                 FolderStyle.hover(graphics, x, y, mouseX, mouseY);
             }
         }
-        moveInto.active = PackFolders.selectedPackFile(screen) != null;
+        moveInto.active = list.getSelected() != this && PackFolders.selectedFile(screen) != null;
         moveInto.setPosition(getContentRight() - moveInto.getWidth() - 2, y + 6);
         moveInto.extractRenderState(graphics, mouseX, mouseY, a);
     }
