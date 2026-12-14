@@ -18,7 +18,7 @@ rootProject.name = "tidy-folders"
 
 // Every Minecraft version and the loaders built for it. Quilt loads the Fabric jar.
 val targets = linkedMapOf(
-    "1.21.11" to listOf("fabric"),
+    "1.21.11" to listOf("fabric", "neoforge", "forge"),
     "26.2" to listOf("fabric", "neoforge", "forge"),
     "26.3" to listOf("fabric", "neoforge", "forge"),
     "26.4" to listOf("fabric", "neoforge", "forge"),

@@ -29,8 +29,10 @@ public final class Platform {
         return FabricLoader.getInstance().isModLoaded(id);
         //?} else if neoforge {
         /*return ModList.get().isLoaded(id);
-        *///?} else {
+        *///?} else if >=26.2 {
         /*return ModList.isLoaded(id);
+        *///?} else {
+        /*return ModList.get().isLoaded(id);
         *///?}
     }
 }
