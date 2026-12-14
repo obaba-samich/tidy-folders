@@ -1,0 +1,30 @@
+name: Bug report
+description: Something in Tidy Folders doesn't work right
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead. Which screen (worlds, servers or resource packs)?
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Tidy Folders, Minecraft and Fabric Loader versions.
+      placeholder: Tidy Folders 1.1.0+26.3, Minecraft 26.3, Fabric Loader 0.20.1
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: The other mods in your mods folder, especially ones that change the title, world, server or resource pack screens.
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Attach or paste `logs/latest.log` (or the crash report from `crash-reports/`).
+      render: text
