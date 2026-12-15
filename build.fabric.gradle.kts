@@ -81,6 +81,8 @@ tasks.named<Test>("test") {
 // The self-test on the built jar, in a production-like launch (scripts/selftest.sh runs it headless)
 tasks.register<net.fabricmc.loom.task.prod.ClientProductionRunTask>("runProductionSelfTest") {
     mods.from(tasks.named("jar"))
+    // Other mods to run alongside, e.g. -Ptidyfolders.extraMods=/path/to/mods to check FancyMenu
+    (project.findProperty("tidyfolders.extraMods") as String?)?.let { mods.from(fileTree(it) { include("*.jar") }) }
     jvmArgs.add("-Dtidyfolders.selftest=true")
     runDir = rootProject.layout.projectDirectory.dir("run/$minecraft-fabric")
     useXVFB = false

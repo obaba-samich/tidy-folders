@@ -141,6 +141,7 @@ public final class SelfTest {
         // Worlds: new folder, move the world in, open it, and it is still there after reopening
         action("open worlds", () -> setScreen(new SelectWorldScreen(new TitleScreen())));
         step("world listed", () -> screen() instanceof SelectWorldScreen && first(list(), WorldSelectionList.WorldListEntry.class) != null);
+        action("folder buttons apart", SelfTest::checkToolbar);
         action("new world folder", () -> press(button("+")));
         step("world folder screen", () -> screen() != null && !(screen() instanceof SelectWorldScreen));
         action("world folder done", () -> press(button(CommonComponents.GUI_DONE.getString())));
@@ -238,6 +239,37 @@ public final class SelfTest {
 
     private static Screen screen() {
         return minecraft.gui.screen();
+    }
+
+    // The five folder buttons must not cover each other, and with FancyMenu installed each needs its own id so its
+    // layout editor can move them one by one
+    private static void checkToolbar() {
+        List<AbstractWidget> buttons = new ArrayList<>();
+        for (String id : new String[]{"tidyfolders_back", "tidyfolders_move_back", "tidyfolders_new_folder", "tidyfolders_edit", "tidyfolders_options"}) {
+            AbstractWidget found = null;
+            for (Object child : screen().children()) {
+                if (child instanceof AbstractWidget widget && id.equals(fancyMenuId(widget))) {
+                    found = widget;
+                }
+            }
+            check(found != null || !io.github.obabasamich.tidyfolders.Platform.isModLoaded("fancymenu"), "FancyMenu can't find " + id);
+            if (found != null) {
+                buttons.add(found);
+            }
+        }
+        for (int i = 0; i < buttons.size(); i++) {
+            for (int j = i + 1; j < buttons.size(); j++) {
+                check(!buttons.get(i).getRectangle().intersects(buttons.get(j).getRectangle()), fancyMenuId(buttons.get(i)) + " covers " + fancyMenuId(buttons.get(j)));
+            }
+        }
+    }
+
+    private static String fancyMenuId(AbstractWidget widget) {
+        try {
+            return (String) widget.getClass().getMethod("getWidgetIdentifierFancyMenu").invoke(widget);
+        } catch (ReflectiveOperationException e) {
+            return null;
+        }
     }
 
     private static void setScreen(Screen screen) {

@@ -65,6 +65,12 @@ public final class FolderToolbar {
                 .size(20, 20)
                 .sprite(new WidgetSprites(TidyFolders.OPTIONS_BUTTON_ENABLED, TidyFolders.OPTIONS_BUTTON_DISABLED, TidyFolders.OPTIONS_BUTTON_FOCUSED), 20, 20)
                 .build();
+        // Fixed ids let FancyMenu's layout editor tell the buttons apart and remember where they were dragged
+        FancyMenuCompat.setId(back, "tidyfolders_back");
+        FancyMenuCompat.setId(moveBack, "tidyfolders_move_back");
+        FancyMenuCompat.setId(newFolder, "tidyfolders_new_folder");
+        FancyMenuCompat.setId(edit, "tidyfolders_edit");
+        FancyMenuCompat.setId(options, "tidyfolders_options");
         add.accept(back);
         add.accept(moveBack);
         add.accept(newFolder);
