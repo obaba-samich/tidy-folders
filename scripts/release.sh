@@ -59,7 +59,7 @@ if [ -n "$INSTANCE_MODS" ]; then
     jar="versions/$INSTANCE_TARGET/build/libs/tidy-folders-$version+$INSTANCE_TARGET.jar"
     [ -f "$jar" ] || { echo "no $jar" >&2; exit 1; }
     [ -d "$INSTANCE_MODS" ] || { echo "no folder $INSTANCE_MODS" >&2; exit 1; }
-    if pgrep -f -- "$(dirname "$INSTANCE_MODS")" > /dev/null; then
+    if pgrep -f -- "java.*$(dirname "$INSTANCE_MODS")" > /dev/null; then
         echo "note: the game seems to be running from that instance; restart it to load the new jar"
     fi
     find "$INSTANCE_MODS" -maxdepth 1 -name 'tidy-folders-*.jar' -delete
