@@ -41,7 +41,7 @@ public class TidyFoldersOptions {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     public static final Component X = Component.translatable("tidyfolders:options.x");
     public static final Component Y = Component.translatable("tidyfolders:options.y");
-    public static final String[] KEYS = new String[]{"tidyfolders:options.backButton", "tidyfolders:options.moveEntryBackButton", "tidyfolders:options.newFolderButton", "tidyfolders:options.optionsButton", "tidyfolders:options.moveEntryIntoButton"};
+    public static final String[] KEYS = new String[]{"tidyfolders:options.backButton", "tidyfolders:options.moveEntryBackButton", "tidyfolders:options.newFolderButton", "tidyfolders:options.optionsButton", "tidyfolders:options.moveEntryIntoButton", "tidyfolders:options.editButton"};
     private final Path optionsFile = Platform.configDir().resolve(TidyFolders.MOD_ID + ".json");
     public final OptionInstance<Boolean> buttonType = new OptionInstance<>("tidyfolders:options.buttonType", OptionInstance.noTooltip(), (label, value) -> Component.translatable(value ? "tidyfolders:options.textField" : "tidyfolders:options.slider"), OptionInstance.BOOLEAN_VALUES, false, unused -> {
         if (Minecraft.getInstance().gui.screen() instanceof TidyFoldersButtonOptionsScreen organizablePlayScreensButtonOptionsScreen) {
@@ -58,6 +58,9 @@ public class TidyFoldersOptions {
     public final OptionInstance<Integer> optionsButtonY = new OptionInstance<>(KEYS[3] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.TOP, buttonType), 8, unused -> updateResetButton(3));
     public final OptionInstance<Integer> moveEntryIntoButtonX = new OptionInstance<>(KEYS[4] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.RIGHT_LIST_WIDGET.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.RIGHT_LIST_WIDGET, buttonType), -30, unused -> updateResetButton(4));
     public final OptionInstance<Integer> moveEntryIntoButtonY = new OptionInstance<>(KEYS[4] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(0, 12, buttonType), 6, unused -> updateResetButton(4));
+    // The edit button had no position of its own before 1.3.0: it sat left of the new folder button
+    public final OptionInstance<Integer> editButtonX = new OptionInstance<>(KEYS[5] + ".x", OptionInstance.noTooltip(), ScreenRelativeCallbacks.RIGHT.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.RIGHT, buttonType), -84, unused -> updateResetButton(5));
+    public final OptionInstance<Integer> editButtonY = new OptionInstance<>(KEYS[5] + ".y", OptionInstance.noTooltip(), ScreenRelativeCallbacks.TOP.displayValueTextGetter, new BothSuppliableIntSliderCallbacks(ScreenRelativeCallbacks.TOP, buttonType), 8, unused -> updateResetButton(5));
     /**
      * Opens each screen in the folder that was open last time. Off: every screen opens at the top.
      */
@@ -67,8 +70,8 @@ public class TidyFoldersOptions {
      * their .dat files.
      */
     public String lastPackFolder = "";
-    // The first five rows are the button positions shown on the button options screen, the rest are other options
-    public final List<List<Pair<String, OptionInstance<?>>>> optionsArray = List.of(List.of(Pair.of("backButton_x", backButtonX), Pair.of("backButton_y", backButtonY)), List.of(Pair.of("moveEntryBackButton_x", moveEntryBackButtonX), Pair.of("moveEntryBackButton_y", moveEntryBackButtonY)), List.of(Pair.of("newFolderButton_x", newFolderButtonX), Pair.of("newFolderButton_y", newFolderButtonY)), List.of(Pair.of("optionsButton_x", optionsButtonX), Pair.of("optionsButton_y", optionsButtonY)), List.of(Pair.of("moveEntryIntoButton_x", moveEntryIntoButtonX), Pair.of("moveEntryIntoButton_y", moveEntryIntoButtonY)), List.of(Pair.of("buttonType", buttonType)), List.of(Pair.of("rememberFolder", rememberFolder)));
+    // The first rows (one per KEYS entry) are the button positions shown on the button options screen, the rest are other options
+    public final List<List<Pair<String, OptionInstance<?>>>> optionsArray = List.of(List.of(Pair.of("backButton_x", backButtonX), Pair.of("backButton_y", backButtonY)), List.of(Pair.of("moveEntryBackButton_x", moveEntryBackButtonX), Pair.of("moveEntryBackButton_y", moveEntryBackButtonY)), List.of(Pair.of("newFolderButton_x", newFolderButtonX), Pair.of("newFolderButton_y", newFolderButtonY)), List.of(Pair.of("optionsButton_x", optionsButtonX), Pair.of("optionsButton_y", optionsButtonY)), List.of(Pair.of("moveEntryIntoButton_x", moveEntryIntoButtonX), Pair.of("moveEntryIntoButton_y", moveEntryIntoButtonY)), List.of(Pair.of("editButton_x", editButtonX), Pair.of("editButton_y", editButtonY)), List.of(Pair.of("buttonType", buttonType)), List.of(Pair.of("rememberFolder", rememberFolder)));
 
     public TidyFoldersOptions() {
         load();
@@ -158,6 +161,10 @@ public class TidyFoldersOptions {
                 }
             }
         }
+        if (!optionsJson.has("editButton_x")) {
+            editButtonX.set(newFolderButtonX.get() - 28);
+            editButtonY.set(newFolderButtonY.get());
+        }
         if (optionsJson.get("lastPackFolder") instanceof JsonElement folder && folder.isJsonPrimitive()) {
             lastPackFolder = folder.getAsString();
         }
@@ -232,7 +239,7 @@ public class TidyFoldersOptions {
      * @see #updateResetButton(int)
      */
     public void updateResetButtons() {
-        for (int i = 0; i < 5; i++) {
+        for (int i = 0; i < KEYS.length; i++) {
             updateResetButton(i);
         }
     }

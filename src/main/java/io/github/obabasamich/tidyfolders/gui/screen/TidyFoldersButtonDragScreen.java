@@ -64,6 +64,7 @@ public class TidyFoldersButtonDragScreen extends Screen {
         );
         buttonOptions.setPosition(options.getValue(options.optionsButtonX), options.optionsButtonY.get());
         draggableButtons.add(buttonOptions);
+        draggableButtons.add(addRenderableWidget(Button.builder(Component.nullToEmpty("✎"), unused -> {}).bounds(options.getValue(options.editButtonX), options.editButtonY.get(), 20, 20).build()));
 
         layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, unused -> onClose()).width(200).build());
 
@@ -119,6 +120,9 @@ public class TidyFoldersButtonDragScreen extends Screen {
             } else if (button == draggableButtons.get(3)) {
                 setOption(options.optionsButtonX, x);
                 setOption(options.optionsButtonY, y);
+            } else if (button == draggableButtons.get(4)) {
+                setOption(options.editButtonX, x);
+                setOption(options.editButtonY, y);
             }
             return true;
         }

@@ -81,8 +81,7 @@ public final class FolderToolbar {
         back.setPosition(o.backButtonX.get(), o.backButtonY.get());
         moveBack.setPosition(o.moveEntryBackButtonX.get(), o.moveEntryBackButtonY.get());
         newFolder.setPosition(o.getValue(o.newFolderButtonX), o.newFolderButtonY.get());
-        // The edit button sits left of the new folder button, wherever that one is moved
-        edit.setPosition(o.getValue(o.newFolderButtonX) - 28, o.newFolderButtonY.get());
+        edit.setPosition(o.getValue(o.editButtonX), o.editButtonY.get());
         options.setPosition(o.getValue(o.optionsButtonX), o.optionsButtonY.get());
     }
 

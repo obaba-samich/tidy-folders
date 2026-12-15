@@ -66,7 +66,7 @@ public class TidyFoldersButtonOptionsScreen extends OptionsSubScreen {
     @Override
     protected void addContents() {
         int i = 0;
-        ImmutableList.Builder<Button> resetButtonsBuilder = ImmutableList.builderWithExpectedSize(5);
+        ImmutableList.Builder<Button> resetButtonsBuilder = ImmutableList.builderWithExpectedSize(TidyFoldersOptions.KEYS.length);
         for (List<Pair<String, OptionInstance<?>>> optionRow : modOptions.optionsArray) {
             int j = 0;
             int y = MARGIN_TOP + i * ROW_HEIGHT;
@@ -81,7 +81,7 @@ public class TidyFoldersButtonOptionsScreen extends OptionsSubScreen {
             }).bounds(width / 2 - 155 + j * 135, y, 40, 20).build();
             resetButtonsBuilder.add(resetButton);
             addRenderableWidget(resetButton);
-            if (i++ == 4) {
+            if (++i == TidyFoldersOptions.KEYS.length) {
                 break;
             }
         }
@@ -146,7 +146,7 @@ public class TidyFoldersButtonOptionsScreen extends OptionsSubScreen {
             i += ROW_HEIGHT;
         }
         if (modOptions.buttonType.get()) {
-            for (i = 0; i < 5; i++) {
+            for (i = 0; i < TidyFoldersOptions.KEYS.length; i++) {
                 int y = MARGIN_TOP + i * ROW_HEIGHT;
                 int x = width / 2 - 155;
                 graphics.text(font, X_COLON, x + 5, y + 6, 0xFFFFFFFF);

@@ -33,6 +33,7 @@
     "tidyfolders:options.newFolderButton": "New Folder Button",
     "tidyfolders:options.optionsButton": "Options Button",
     "tidyfolders:options.moveEntryIntoButton": "Move Entry Into Button",
+    "tidyfolders:options.editButton": "Edit Folder Button",
     "tidyfolders:options.buttonType": "Button Type",
     "tidyfolders:options.textField": "Text Field",
     "tidyfolders:options.slider": "Slider",
