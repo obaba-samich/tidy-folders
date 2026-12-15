@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.3.0
+- The edit folder button (✎) has its own position in Button Options and Move Buttons, instead of always sitting
+  left of the new folder button, so the buttons can be arranged without covering each other.
+- Works with FancyMenu's layout editor: the folder buttons have fixed ids, so each one can be dragged, anchored and
+  hidden on its own.
+
 ## 1.2.0
 - Now on **NeoForge** and **Forge** as well as Fabric (and Quilt through the Fabric file).
 - Now on **Minecraft 1.21.11, 26.2 and 26.4** as well as 26.3: one release, a file per version and loader.

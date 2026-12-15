@@ -113,7 +113,9 @@ the total including nested folders in the tooltip. A folder can get a color, whi
   mistake, restore a backup (see Backups).
 - **A resource pack won't move.** Enabled packs, and folders holding them, stay where they are, because moving one
   changes its id and Minecraft would turn it off. Disable it, move it, enable it again.
-- **Folder buttons are in the way of another mod's buttons.** Move them in the options (sliders icon, top right), Button Options.
+- **Folder buttons are in the way of another mod's buttons.** Move them in the options (sliders icon, top right), Button
+  Options or Move Buttons. With [FancyMenu](https://modrinth.com/mod/fancymenu) you can also drag, anchor or hide each
+  one in its layout editor.
 
 Found a bug? [Open an issue](https://github.com/obaba-samich/tidy-folders/issues) with your Minecraft and mod versions,
 your other mods, and `logs/latest.log`.
@@ -129,6 +131,8 @@ JDK 21 (Gradle can download them).
 - `scripts/selftest.sh all` starts every target once, headless and without sound, in a throwaway game folder under
   `run/`, and runs a self-test that makes folders on all three screens and moves entries in and out (needs `xvfb-run`).
   `scripts/selftest.sh 26.3-forge` runs one.
+- `scripts/release.sh 1.3.0` releases a version: it builds everything, puts the jar in your own instance (set in
+  `scripts/release.local`), then tags and pushes; GitHub Actions makes the release and uploads it to Modrinth.
 
 ## Disclosure
 
