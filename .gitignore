@@ -35,3 +35,4 @@ run/
 # Stonecutter version projects and their run folders
 versions/
 run/
+scripts/release.local
