@@ -1,4 +1,4 @@
-//? if <1.21.9 {
+//? if <1.21.11 {
 /*package io.github.obabasamich.tidyfolders.compat;
 
 // Stands in for Minecraft's SelectableEntry on versions before it existed (see MouseButtonEvent):

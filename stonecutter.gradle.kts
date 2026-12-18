@@ -30,9 +30,11 @@ stonecutter parameters {
         replace(".keyPressed(event.key(), event.scancode(), event.modifiers())", ".keyPressed(event)")
         replace(".charTyped((char) event.codepoint(), event.modifiers())", ".charTyped(event)")
         replace(".onPress()", ".onPress(event)")
-        replace("import io.github.obabasamich.tidyfolders.compat.SelectableEntry;", "import net.minecraft.client.gui.components.SelectableEntry;")
     }
     replacements.string(current.parsed >= "1.21.11") {
+        // WorldListEntry became an inner class of WorldSelectionList
+        replace("new WorldSelectionList.WorldListEntry(", "((WorldSelectionList) (Object) this).new WorldListEntry(")
+        replace("import io.github.obabasamich.tidyfolders.compat.SelectableEntry;", "import net.minecraft.client.gui.components.SelectableEntry;")
         replace("ResourceLocation", "Identifier")
         replace("import net.minecraft.Util;", "import net.minecraft.util.Util;")
     }

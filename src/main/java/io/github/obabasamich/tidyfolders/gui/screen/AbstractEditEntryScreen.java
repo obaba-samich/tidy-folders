@@ -168,12 +168,21 @@ public abstract class AbstractEditEntryScreen<T extends ObjectSelectionList<E>, 
     /**
      * Saves the name in the text field when reinitializing the screen.
      */
+    //? if >=1.21.11 {
     @Override
     public void resize(int width, int height) {
         String folderName = nameField.getValue();
         init(width, height);
         nameField.setValue(folderName);
     }
+    //?} else {
+    /*@Override
+    public void resize(net.minecraft.client.Minecraft minecraft, int width, int height) {
+        String folderName = nameField.getValue();
+        init(minecraft, width, height);
+        nameField.setValue(folderName);
+    }
+    *///?}
 
     @Override
     public void onClose() {

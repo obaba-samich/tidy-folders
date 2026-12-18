@@ -16,7 +16,7 @@ import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
-//? if >=1.21.9 {
+//? if >=1.21.11 {
 import net.minecraft.server.network.EventLoopGroupHolder;
 //?}
 import org.jetbrains.annotations.NotNull;
@@ -104,7 +104,7 @@ public class MultiplayerFolderEntry extends AbstractMultiplayerEntry implements 
                         screen.getPinger().pingServer(server, () -> client.execute(serverEntry::updateServerList), () -> {
                             server.setState(server.protocol == SharedConstants.getCurrentVersion().protocolVersion() ? ServerData.State.SUCCESSFUL : ServerData.State.INCOMPATIBLE);
                             client.execute(((ServerSelectionListMixin.ServerEntryAccessor) serverEntry)::invokeRefreshStatus);
-                        //? if >=1.21.9 {
+                        //? if >=1.21.11 {
                         }, EventLoopGroupHolder.remote(client.options.useNativeTransport()));
                         //?} else {
                         /*});
