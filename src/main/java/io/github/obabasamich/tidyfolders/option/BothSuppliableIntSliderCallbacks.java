@@ -58,7 +58,7 @@ public record BothSuppliableIntSliderCallbacks(IntSupplier minSupplier, IntSuppl
     *///?} else {
     @Override
     public @NonNull Function<OptionInstance<Integer>, AbstractWidget> createButton(OptionInstance.@NonNull TooltipSupplier<Integer> tooltipFactory, @NonNull Options gameOptions, int x, int y, int width,
-            //? if >=26.1 {
+            //? if >=26.2 {
             OptionInstance.@NonNull ValueUpdateListener<? super Integer> changeCallback
             //?} else {
             /*java.util.function.@NonNull Consumer<Integer> changeCallback

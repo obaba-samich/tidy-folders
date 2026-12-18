@@ -20,6 +20,7 @@ rootProject.name = "tidy-folders"
 val targets = linkedMapOf(
     // "1.21.1" to listOf("fabric", "neoforge", "forge"), // in progress: the pack screen differs too much
     "1.21.11" to listOf("fabric", "neoforge", "forge"),
+    "26.1.2" to listOf("fabric", "neoforge", "forge"),
     "26.2" to listOf("fabric", "neoforge", "forge"),
     "26.3" to listOf("fabric", "neoforge", "forge"),
     "26.4" to listOf("fabric", "neoforge", "forge"),

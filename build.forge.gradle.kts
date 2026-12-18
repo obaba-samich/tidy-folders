@@ -22,7 +22,7 @@ base.archivesName = prop("archives_base_name")
 val accessTransformerFile = layout.buildDirectory.file("accesstransformer.cfg").get().asFile.apply {
     parentFile.mkdirs()
     var text = rootProject.file("src/main/resources/META-INF/accesstransformer.cfg").readText()
-    if (minecraftVersion.startsWith("1.")) {
+    if (minecraftVersion.startsWith("1.") || minecraftVersion.startsWith("26.1")) {
         text += listOf("", "LANHeader", "NetworkServerEntry", "OnlineServerEntry").joinToString("") {
             "protected net.minecraft.client.gui.screens.multiplayer.ServerSelectionList\$Entry".replace("Entry", if (it.isEmpty()) "Entry" else it) +
                 " matches(Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList\$Entry;)Z\n"
