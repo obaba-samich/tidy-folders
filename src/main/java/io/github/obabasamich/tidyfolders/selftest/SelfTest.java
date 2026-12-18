@@ -259,9 +259,15 @@ public final class SelfTest {
         }
         for (int i = 0; i < buttons.size(); i++) {
             for (int j = i + 1; j < buttons.size(); j++) {
-                check(!buttons.get(i).getRectangle().intersects(buttons.get(j).getRectangle()), fancyMenuId(buttons.get(i)) + " covers " + fancyMenuId(buttons.get(j)));
+                check(!overlap(buttons.get(i), buttons.get(j)), fancyMenuId(buttons.get(i)) + " covers " + fancyMenuId(buttons.get(j)));
             }
         }
+    }
+
+    // Whether two widgets share any pixel (ScreenRectangle.intersects is newer than 1.21.6)
+    private static boolean overlap(net.minecraft.client.gui.components.AbstractWidget a, net.minecraft.client.gui.components.AbstractWidget b) {
+        return a.getX() < b.getX() + b.getWidth() && b.getX() < a.getX() + a.getWidth()
+                && a.getY() < b.getY() + b.getHeight() && b.getY() < a.getY() + a.getHeight();
     }
 
     private static String fancyMenuId(AbstractWidget widget) {

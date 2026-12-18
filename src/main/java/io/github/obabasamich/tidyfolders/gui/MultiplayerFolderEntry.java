@@ -102,7 +102,7 @@ public class MultiplayerFolderEntry extends AbstractMultiplayerEntry implements 
                 ServerSelectionListAccessor.getTHREAD_POOL().submit(() -> {
                     try {
                         screen.getPinger().pingServer(server, () -> client.execute(serverEntry::updateServerList), () -> {
-                            server.setState(server.protocol == SharedConstants.getCurrentVersion().protocolVersion() ? ServerData.State.SUCCESSFUL : ServerData.State.INCOMPATIBLE);
+                            server.setState(server.protocol == SharedConstants.getCurrentVersion()./*? if >=1.21.6 {*/protocolVersion/*?} else {*//*getProtocolVersion*//*?}*/() ? ServerData.State.SUCCESSFUL : ServerData.State.INCOMPATIBLE);
                             client.execute(((ServerSelectionListMixin.ServerEntryAccessor) serverEntry)::invokeRefreshStatus);
                         //? if >=1.21.11 {
                         }, EventLoopGroupHolder.remote(client.options.useNativeTransport()));

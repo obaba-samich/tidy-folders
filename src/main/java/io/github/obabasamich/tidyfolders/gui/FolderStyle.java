@@ -69,7 +69,7 @@ public final class FolderStyle {
         graphics.text(font, name, textX, y + 1, NAME_COLOR);
         graphics.text(font, count, textX, y + 12, INFO_COLOR);
         if (!details.isEmpty() && mouseX >= textX && mouseX < textX + font.width(count) && mouseY >= y + 12 && mouseY < y + 12 + font.lineHeight) {
-            graphics.setComponentTooltipForNextFrame(font, details, mouseX, mouseY);
+            Draw.tooltip(graphics, details, mouseX, mouseY);
         }
     }
 
