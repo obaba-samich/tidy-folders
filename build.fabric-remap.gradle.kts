@@ -50,7 +50,7 @@ dependencies {
     modImplementation("net.fabricmc.fabric-api:fabric-api:${dep("fabric_api")}")
     modImplementation("com.terraformersmc:modmenu:${dep("modmenu")}")
     // Only Essential's own API is used; remapping its jar fails, so it is left out of the remap classpath
-    compileOnly("gg.essential:essential-$minecraft-fabric:${dep("essential")}")
+    compileOnly("gg.essential:essential-${deps.getProperty("essential_minecraft") ?: minecraft}-fabric:${dep("essential")}")
 }
 
 java {

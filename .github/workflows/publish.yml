@@ -66,15 +66,24 @@ jobs:
               neoforge) loaders='["neoforge"]'; deps='[]'; label=NeoForge ;;
               forge) loaders='["forge"]'; deps='[]'; label=Forge ;;
             esac
+            # A Fabric jar covers every version in game_versions (gradle/mc/<version>.properties); NeoForge and Forge
+            # jars only the one they were built for
+            games="$minecraft"
+            if [ "$loader" = fabric ]; then
+              games="$(sed -n 's/^game_versions=//p' "gradle/mc/$minecraft.properties")"
+              games="${games:-$minecraft}"
+            fi
+            first="${games%%,*}"; last="${games##*,}"
+            shown="$first"; [ "$first" != "$last" ] && shown="$first–$last"
             data="$(jq -n \
-              --arg name "$version for $minecraft ($label)" \
+              --arg name "$version for $shown ($label)" \
               --arg number "$version+$target" \
               --rawfile changelog dist/changelog.md \
-              --arg minecraft "$minecraft" \
+              --arg games "$games" \
               --argjson loaders "$loaders" \
               --argjson deps "$deps" \
               --arg project "$MODRINTH_PROJECT" \
-              '{name: $name, version_number: $number, changelog: $changelog, game_versions: [$minecraft],
+              '{name: $name, version_number: $number, changelog: $changelog, game_versions: ($games | split(",")),
                 loaders: $loaders, dependencies: $deps, version_type: "release", featured: false,
                 project_id: $project, file_parts: ["file"], primary_file: "file"}')"
             echo "Uploading $name"

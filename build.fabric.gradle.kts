@@ -39,7 +39,7 @@ dependencies {
     implementation("net.fabricmc.fabric-api:fabric-api:${dep("fabric_api")}")
     productionRuntimeMods("net.fabricmc.fabric-api:fabric-api:${dep("fabric_api")}")
     implementation("com.terraformersmc:modmenu:${dep("modmenu")}")
-    compileOnly("gg.essential:essential-$minecraft-fabric:${dep("essential")}")
+    compileOnly("gg.essential:essential-${deps.getProperty("essential_minecraft") ?: minecraft}-fabric:${dep("essential")}")
 }
 
 fabricApi {
