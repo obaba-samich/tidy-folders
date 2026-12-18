@@ -25,6 +25,11 @@ repositories {
 val accessWidener = layout.buildDirectory.file("tidyfolders.accesswidener").get().asFile.apply {
     parentFile.mkdirs()
     var text = rootProject.file("src/main/resources/tidyfolders.accesswidener").readText().replaceFirst("accessWidener v1 official", "accessWidener v2 named")
+    // ServerSelectionList.Entry.matches only exists from 1.21.9
+    val patch = minecraft.removePrefix("1.21").removePrefix(".").toIntOrNull() ?: 0
+    if (minecraft.startsWith("1.21") && patch < 9) {
+        text = text.lines().filterNot { "ServerSelectionList\$Entry   matches" in it }.joinToString("\n")
+    }
     // PackSelectionModel.EntryBase was private in 1.21.1
     if (minecraft == "1.21.1") text += "\naccessible class net/minecraft/client/gui/screens/packs/PackSelectionModel\$EntryBase\n"
     writeText(text)
