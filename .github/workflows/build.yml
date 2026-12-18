@@ -31,29 +31,21 @@ jobs:
           name: Artifacts
           path: versions/*/build/libs/
 
-
-  client_game_test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v6
-      - name: Set up JDK 25
-        uses: actions/setup-java@v5
-        with:
-          java-version: 25
-          distribution: 'microsoft'
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v5
-      - name: Install Vulkan drivers
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y mesa-vulkan-drivers
-
-      - name: Run production client gametest (26.3 Fabric)
-        run: ./gradlew :26.3-fabric:runProductionClientGameTest
-      - name: Upload test screenshots
+      # The in-game self-test on the built jar, hidden, for the newest and oldest versions
+      # (Minecraft is already set up by the build above, so this only starts the game)
+      - name: Install a hidden X server
+        run: sudo apt-get update && sudo apt-get install -y xvfb libgl1-mesa-dri mesa-vulkan-drivers
+      - name: Self-test (26.4 and 1.21.1, Fabric)
+        env:
+          GRADLE_ARGS: -Porg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
+          # CI machines are slow and software-render
+          SELFTEST_TIMEOUT: "900"
+        run: scripts/selftest.sh 26.4-fabric 1.21.1-fabric
+      - name: Upload self-test logs
         uses: actions/upload-artifact@v7
-        if: always()
+        if: failure()
         with:
-          name: Test Screenshots
-          path: versions/26.3-fabric/build/run/clientGameTest/screenshots
+          name: Self-test logs
+          path: |
+            run/selftest-*.log
+            run/*/logs/latest.log
