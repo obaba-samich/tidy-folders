@@ -218,7 +218,8 @@ public abstract class SelectWorldScreenMixin extends Screen {
     //? if >=1.21.9 {
     @Inject(method = "repositionElements", at = @At("RETURN"))
     private void tidyfolders_refreshWidgetPositions(CallbackInfo ci) {
-        tidyfolders_toolbar.reposition();
+        // The list lays the screen out again when it gets the path widget, before the toolbar is made
+        if (tidyfolders_toolbar != null) tidyfolders_toolbar.reposition();
     }
     //?}
 
