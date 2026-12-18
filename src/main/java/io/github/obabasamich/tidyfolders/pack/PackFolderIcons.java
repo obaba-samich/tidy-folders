@@ -68,9 +68,11 @@ public final class PackFolderIcons {
 			NativeImage image = NativeImage.read(stream);
 			//? if >=26.4 {
 			/*Minecraft.getInstance().getTextureManager().registerProvider(location, new ExternalTextureProvider(TextureResources.from2dImage(location::toString, image)));
-			*///?} else {
+			*///?} else if >=1.21.5 {
 			Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(location::toString, image));
-			//?}
+			//?} else {
+			/*Minecraft.getInstance().getTextureManager().register(location, new DynamicTexture(image));
+			*///?}
 			return location;
 		} catch (IOException e) {
 			TidyFolders.LOGGER.warn("Failed to load pack folder icon {}", file, e);

@@ -78,7 +78,12 @@ public class TidyFolders {
     }
 
     public static NativeImage readCustomIcon(CompoundTag nbtEntry) {
+        // getByteArray returns an Optional from 1.21.5, an empty array for a missing key before that
+        //? if >=1.21.5 {
         return nbtEntry.getByteArray("customIcon").map(customIconBytes -> {
+        //?} else {
+        /*return java.util.Optional.of(nbtEntry.getByteArray("customIcon")).filter(bytes -> bytes.length > 0).map(customIconBytes -> {
+        *///?}
             try {
                 return NativeImage.read(customIconBytes);
             } catch (IOException e) {

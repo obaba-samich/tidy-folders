@@ -14,6 +14,18 @@ stonecutter parameters {
 
     // The source is written for 26.3; these turn names back for older versions and forward for newer ones
     // Input events came in 1.21.9: before that, handlers take plain numbers and build our stand-in events
+    // NBT getters with a fallback came in 1.21.5; before that a missing key reads as empty, 0 or false
+    replacements.string(current.parsed >= "1.21.5") {
+        replace(".getString(\"name\")", ".getStringOr(\"name\", \"\")")
+        replace(".getString(\"type\")", ".getStringOr(\"type\", \"\")")
+        replace(".getString(\"ip\")", ".getStringOr(\"ip\", \"\")")
+        replace(".getLong(\"lastPlayed\")", ".getLongOr(\"lastPlayed\", 0)")
+        replace(".getList(\"entries\", 10)", ".getListOrEmpty(\"entries\")")
+        replace(".getCompound(i)", ".getCompoundOrEmpty(i)")
+        replace(".getBoolean(\"current\")", ".getBooleanOr(\"current\", false)")
+        replace(".getBoolean(\"type\")", ".getBooleanOr(\"type\", false)")
+        replace(".getBoolean(\"hidden\")", ".getBooleanOr(\"hidden\", false)")
+    }
     replacements.string(current.parsed >= "1.21.9") {
         replace("import io.github.obabasamich.tidyfolders.compat.MouseButtonEvent;", "import net.minecraft.client.input.MouseButtonEvent;")
         replace("import io.github.obabasamich.tidyfolders.compat.KeyEvent;", "import net.minecraft.client.input.KeyEvent;")

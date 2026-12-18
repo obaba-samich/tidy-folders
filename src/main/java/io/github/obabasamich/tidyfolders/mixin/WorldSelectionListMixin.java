@@ -248,7 +248,7 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
                 }
                 case TidyFolders.LEGACY_NAMESPACE + ":folder" -> {
                     SingleplayerFolderEntry folderEntry = (SingleplayerFolderEntry) EntryType.get(Identifier.parse(type)).singleplayerEntry((SelectWorldScreen) screen, folder, nbtEntry.getStringOr("name", ""), TidyFolders.readCustomIcon(nbtEntry));
-                    folderEntry.setColor(nbtEntry.getIntOr("color", FolderColor.NONE));
+                    folderEntry.setColor(FolderColor.read(nbtEntry));
                     if (nbtEntry.getBooleanOr("current", false) && TidyFolders.getInstance().options.rememberFolder.get()) {
                         tidyfolders_currentFolder = folderEntry;
                     }
@@ -257,7 +257,7 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
                 }
                 default -> {
                     AbstractSingleplayerEntry entry = EntryType.get(Identifier.parse(type)).singleplayerEntry((SelectWorldScreen) screen, folder, nbtEntry.getStringOr("name", ""), TidyFolders.readCustomIcon(nbtEntry));
-                    entry.setColor(nbtEntry.getIntOr("color", FolderColor.NONE));
+                    entry.setColor(FolderColor.read(nbtEntry));
                     folder.getNonWorldEntries().add(entry);
                 }
             }

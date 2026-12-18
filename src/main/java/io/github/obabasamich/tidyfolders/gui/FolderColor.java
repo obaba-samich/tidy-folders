@@ -13,6 +13,17 @@ import java.util.function.IntSupplier;
  */
 public final class FolderColor {
     public static final int NONE = -1;
+
+    /**
+     * The color saved in an entry, or {@link #NONE}.
+     */
+    public static int read(net.minecraft.nbt.CompoundTag tag) {
+        //? if >=1.21.5 {
+        return tag.getIntOr("color", NONE);
+        //?} else {
+        /*return tag.contains("color") ? tag.getInt("color") : NONE;
+        *///?}
+    }
     private static final String[] NAMES = {"none", "red", "orange", "yellow", "lime", "green", "cyan", "blue", "purple", "pink", "gray"};
     private static final int[] COLORS = {NONE, 0xE04848, 0xF08A30, 0xF2D640, 0x8CE040, 0x3CA850, 0x40C8D8, 0x4878E8, 0x9858D8, 0xF078B8, 0x9A9A9A};
 
