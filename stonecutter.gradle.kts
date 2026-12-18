@@ -14,6 +14,10 @@ stonecutter parameters {
 
     // The source is written for 26.3; these turn names back for older versions and forward for newer ones
     // Input events came in 1.21.9: before that, handlers take plain numbers and build our stand-in events
+    // Selection lists became scroll areas in 1.21.4
+    replacements.string(current.parsed >= "1.21.4") {
+        replace("list.clampScrollAmount();", "list.refreshScrollAmount();")
+    }
     // NBT getters with a fallback came in 1.21.5; before that a missing key reads as empty, 0 or false
     replacements.string(current.parsed >= "1.21.5") {
         replace(".getString(\"name\")", ".getStringOr(\"name\", \"\")")
