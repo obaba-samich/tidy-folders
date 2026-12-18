@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.0
+- Now on **every Minecraft version from 1.21 to 26.4**: added 1.21–1.21.10 and 26.1–26.1.2, and 26.4.1 on the 26.4
+  file. On Fabric (and Quilt) each file covers a group of versions; on NeoForge and Forge there is a file for 1.21.1,
+  1.21.3, 1.21.4, 1.21.5, 1.21.8, 1.21.10 and 26.1.2.
+- Before 1.21.9 the folder path and the server search box sit above and below the screen title, and resource packs
+  have no search (Minecraft added it in 1.21.9).
+
 ## 1.3.0
 - The edit folder button (✎) has its own position in Button Options and Move Buttons, instead of always sitting
   left of the new folder button, so the buttons can be arranged without covering each other.

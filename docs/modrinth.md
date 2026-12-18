@@ -1,5 +1,5 @@
 Folders for your **worlds**, **servers** and **resource packs**, with one look and the same controls on all three
-screens. Client-side, for **Fabric, Quilt, NeoForge and Forge** on **Minecraft 1.21.11, 26.2, 26.3 and 26.4**.
+screens. Client-side, for **Fabric, Quilt, NeoForge and Forge** on **Minecraft 1.21 to 26.4**.
 
 ![World folders](https://raw.githubusercontent.com/obaba-samich/tidy-folders/main/docs/screenshots/worlds.png)
 

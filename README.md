@@ -1,7 +1,7 @@
 # Tidy Folders
 
 Folders for your **worlds**, **servers** and **resource packs**, with one look and the same controls on all three
-screens. Client-side mod for **Fabric, NeoForge and Forge** on **Minecraft 1.21.11, 26.2, 26.3 and 26.4**.
+screens. Client-side mod for **Fabric, NeoForge and Forge** on **Minecraft 1.21 to 26.4**.
 
 | Worlds | Servers (search) | Resource packs |
 | --- | --- | --- |
@@ -20,13 +20,22 @@ screens. Client-side mod for **Fabric, NeoForge and Forge** on **Minecraft 1.21.
 1. Pick the file for your Minecraft version and loader from the [latest release](https://github.com/obaba-samich/tidy-folders/releases/latest)
    (or Modrinth). Files are named `tidy-folders-<version>+<minecraft>-<loader>.jar`; skip the `-sources` ones.
 
-   | Minecraft | Fabric | NeoForge | Forge |
-   | --- | --- | --- | --- |
-   | 26.4 | ✅ | ✅ | ✅ |
-   | 26.3 | ✅ | ✅ | ✅ |
-   | 26.2 | ✅ | ✅ | ✅ |
-   | 1.21.11 | ✅ | ✅ | ✅ |
+   | Minecraft | File | Fabric | NeoForge | Forge |
+   | --- | --- | --- | --- | --- |
+   | 26.4, 26.4.1 | `26.4` | ✅ | ✅ | ✅ |
+   | 26.3 | `26.3` | ✅ | ✅ | ✅ |
+   | 26.2 | `26.2` | ✅ | ✅ | ✅ |
+   | 26.1, 26.1.1, 26.1.2 | `26.1.2` | ✅ | 26.1.2 only | 26.1.2 only |
+   | 1.21.11 | `1.21.11` | ✅ | ✅ | ✅ |
+   | 1.21.9, 1.21.10 | `1.21.10` | ✅ | 1.21.10 only | 1.21.10 only |
+   | 1.21.6, 1.21.7, 1.21.8 | `1.21.8` | ✅ | 1.21.8 only | 1.21.8 only |
+   | 1.21.5 | `1.21.5` | ✅ | ✅ | ✅ |
+   | 1.21.4 | `1.21.4` | ✅ | ✅ | ✅ |
+   | 1.21.2, 1.21.3 | `1.21.3` | ✅ | 1.21.3 only | 1.21.3 only |
+   | 1.21, 1.21.1 | `1.21.1` | ✅ | 1.21.1 only | 1.21.1 only |
 
+   A Fabric file covers every version in its row; NeoForge and Forge change between patch releases, so their files
+   are only for the version they were built on.
    On Quilt, use the Fabric file (Quilt loads Fabric mods).
 2. Put it in the `mods` folder of your game or instance.
 
@@ -131,6 +140,8 @@ JDK 21 (Gradle can download them).
 - `scripts/selftest.sh all` starts every target once, headless and without sound, in a throwaway game folder under
   `run/`, and runs a self-test that makes folders on all three screens and moves entries in and out (needs `xvfb-run`).
   `scripts/selftest.sh 26.3-forge` runs one.
+- `scripts/dev/mixin-check.py 1.21.8 1.21.8-fabric` checks the mixins against a Minecraft version without starting
+  the game (build that target once first); `scripts/dev/javap-mc` shows a Minecraft class with Mojang's names.
 - `scripts/release.sh 1.3.0` releases a version: it builds everything, puts the jar in your own instance (set in
   `scripts/release.local`), then tags and pushes; GitHub Actions makes the release and uploads it to Modrinth.
 
