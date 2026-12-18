@@ -80,6 +80,6 @@ public final class IconPicker {
     }
 
     public static void toast(String key) {
-        Minecraft.getInstance().gui.toastManager().addToast(new SystemToast(SELECT_ICON, Component.translatable(key), Component.empty()));
+        TidyFolders.toast(new SystemToast(SELECT_ICON, Component.translatable(key), Component.empty()));
     }
 }

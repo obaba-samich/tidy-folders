@@ -148,7 +148,7 @@ public class PackFolderEditScreen extends Screen {
     }
 
     private void failed() {
-        minecraft.gui.toastManager().addToast(new SystemToast(FOLDER_FAILED, Component.translatable("tidyfolders:pack.folderFailed"), Component.literal(name)));
+        TidyFolders.toast(new SystemToast(FOLDER_FAILED, Component.translatable("tidyfolders:pack.folderFailed"), Component.literal(name)));
     }
 
     @Override

@@ -397,7 +397,7 @@ public final class PackFolders {
         PackSelectionScreenAccessor accessor = (PackSelectionScreenAccessor) screen;
         if (!move(file, accessor.tidyfolders$getPackDir().resolve(targetFolder))) {
             Minecraft minecraft = Minecraft.getInstance();
-            minecraft.gui.toastManager().addToast(new SystemToast(MOVE_FAILED, Component.translatable("tidyfolders:pack.moveFailed"), Component.literal(file.getFileName().toString())));
+            TidyFolders.toast(new SystemToast(MOVE_FAILED, Component.translatable("tidyfolders:pack.moveFailed"), Component.literal(file.getFileName().toString())));
         }
         accessor.tidyfolders$reload();
     }

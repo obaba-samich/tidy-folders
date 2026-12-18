@@ -77,6 +77,15 @@ public class TidyFolders {
         }
     }
 
+    // Toasts moved: getToasts() before 1.21.2, getToastManager() until 26.2, the gui after that
+    public static void toast(net.minecraft.client.gui.components.toasts.Toast toast) {
+        //? if >=1.21.2 {
+        Minecraft.getInstance().gui.toastManager().addToast(toast);
+        //?} else {
+        /*Minecraft.getInstance().getToasts().addToast(toast);
+        *///?}
+    }
+
     public static NativeImage readCustomIcon(CompoundTag nbtEntry) {
         // getByteArray returns an Optional from 1.21.5, an empty array for a missing key before that
         //? if >=1.21.5 {
