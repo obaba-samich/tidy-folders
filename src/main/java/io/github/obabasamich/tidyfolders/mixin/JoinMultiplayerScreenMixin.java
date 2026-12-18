@@ -131,6 +131,7 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
      *
      * @see #tidyfolders_pathWidget pathWidget
      */
+    //? if >=1.21.9 {
     @WrapOperation(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/HeaderAndFooterLayout;addTitleHeader(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/Font;)V"))
     private void tidyfolders_modifyHeader(HeaderAndFooterLayout layout, Component component, Font font, Operation<Void> original) {
         if (Compatibility.essential_preventMultiplayerFeatures()) {
@@ -151,6 +152,36 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
         headerLayout.addChild(tidyfolders_searchBox);
         layout.setHeaderHeight(8 + 9 + 4 + 9 + 4 + 20 + 4);
     }
+    //?} else {
+    /*// Before 1.21.9 the screen has no header layout: the path goes above the title and the search box under it,
+    // and the list starts lower to make room
+    @Inject(method = "init", at = @At("HEAD"))
+    private void tidyfolders_modifyHeader(CallbackInfo ci) {
+        if (Compatibility.essential_preventMultiplayerFeatures()) {
+            preventMultiplayerFeatures = true;
+            return;
+        }
+        Component path = tidyfolders_pathWidget == null ? Component.empty() : tidyfolders_pathWidget.getMessage();
+        tidyfolders_pathWidget = new StringWidget(0, 8, width, 9, path, font).alignCenter();
+        String search = tidyfolders_searchBox == null ? "" : tidyfolders_searchBox.getValue();
+        tidyfolders_searchBox = new EditBox(font, width / 2 - 100, 32, 200, 20, Component.translatable("tidyfolders:server.search"));
+        tidyfolders_searchBox.setHint(Component.translatable("tidyfolders:server.search").withStyle(ChatFormatting.DARK_GRAY));
+        tidyfolders_searchBox.setValue(search);
+    }
+
+    @Inject(method = "init", at = @At("TAIL"))
+    private void tidyfolders_placeHeader(CallbackInfo ci) {
+        if (preventMultiplayerFeatures) {
+            return;
+        }
+        addRenderableWidget(tidyfolders_pathWidget);
+        addRenderableWidget(tidyfolders_searchBox);
+        serverSelectionList.setRectangle(width, height - 64 - 56, 0, 56);
+        // A resize runs init again without making a new list, so the toolbar is added here every time
+        tidyfolders_connect(serverSelectionList);
+        tidyfolders_addToolbar(serverSelectionList);
+    }
+    *///?}
 
     /**
      * Loads and displays folders and servers from {@code organizable_servers.dat} and adds 'back', 'move entry back', 'new folder', and 'options' buttons to the screen.
@@ -166,6 +197,17 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
             return;
         }
 
+        tidyfolders_connect(serverListWidget);
+        original.call(serverListWidget, servers);
+        ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_loadFile();
+        //? if >=1.21.9 {
+        tidyfolders_addToolbar(serverListWidget);
+        //?}
+    }
+
+    // Hands the path and search box to the list; the search box refilters the list as it is typed in
+    @Unique
+    private void tidyfolders_connect(ServerSelectionList serverListWidget) {
         ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_setPathWidget(tidyfolders_pathWidget);
         ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_setSearchBox(tidyfolders_searchBox);
         tidyfolders_searchBox.setResponder(unused -> {
@@ -173,9 +215,10 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
             ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_refresh();
             onSelectedChange();
         });
-        original.call(serverListWidget, servers);
-        ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_loadFile();
+    }
 
+    @Unique
+    private void tidyfolders_addToolbar(ServerSelectionList serverListWidget) {
         tidyfolders_toolbar = new FolderToolbar(this, new FolderToolbar.Target(
                 () -> ((MultiplayerServerListWidgetAccessor) serverListWidget).tidyfolders_setCurrentFolderToParent(),
                 () -> minecraft.gui.setScreen(lastScreen),
@@ -213,10 +256,13 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
     /**
      * Updates the positions of the added buttons according to the options. Called when the screen is reinitialized or resized.
      */
+    // Before 1.21.9 a resize runs init again, which adds the toolbar
+    //? if >=1.21.9 {
     @Inject(method = "repositionElements", at = @At(value = "RETURN"))
     private void tidyfolders_refreshWidgetPositions(CallbackInfo ci) {
         if (tidyfolders_toolbar != null) tidyfolders_toolbar.reposition();
     }
+    //?}
 
     /**
      * Modifies the 'edit' button to work with folders.
@@ -378,7 +424,8 @@ public abstract class JoinMultiplayerScreenMixin extends Screen {
             abstractEntry.updateScreenButtonStates(tidyfolders$joinButton(), editButton, deleteButton, null);
         }
         tidyfolders_buttonCancel.setMessage(((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_isRootFolder() ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK);
-        tidyfolders_toolbar.update();
+        // Before 1.21.9 the buttons are updated during init, before the toolbar is added
+        if (tidyfolders_toolbar != null) tidyfolders_toolbar.update();
         if (((MultiplayerServerListWidgetAccessor) serverSelectionList).tidyfolders_isSearching()) {
             // Folders found by search can only be opened: moving, editing and deleting work in the open folder
             for (ServerSelectionList.Entry entry : serverSelectionList.children()) {

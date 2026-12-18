@@ -30,10 +30,17 @@ stonecutter parameters {
         replace(".keyPressed(event.key(), event.scancode(), event.modifiers())", ".keyPressed(event)")
         replace(".charTyped((char) event.codepoint(), event.modifiers())", ".charTyped(event)")
         replace(".onPress()", ".onPress(event)")
+        // Before 1.21.9 every row of a pack list is a PackEntry
+        replace("TransferableSelectionList.PackEntry", "TransferableSelectionList.Entry")
+        replace("ensureVisible(", "scrollToEntry(")
+        replace("net.minecraft.client.gui.screens.Screen.hasShiftDown()", "Minecraft.getInstance().hasShiftDown()")
+        replace(".sprite(TidyFolders.OPTIONS_BUTTON_ENABLED, 20, 20)", ".sprite(new WidgetSprites(TidyFolders.OPTIONS_BUTTON_ENABLED, TidyFolders.OPTIONS_BUTTON_DISABLED, TidyFolders.OPTIONS_BUTTON_FOCUSED), 20, 20)")
+    }
+    // WorldListEntry is an inner class of WorldSelectionList, except in 1.21.9 and 1.21.10
+    replacements.string(current.parsed >= "1.21.11" || current.parsed < "1.21.9") {
+        replace("new WorldSelectionList.WorldListEntry(", "((WorldSelectionList) (Object) this).new WorldListEntry(")
     }
     replacements.string(current.parsed >= "1.21.11") {
-        // WorldListEntry became an inner class of WorldSelectionList
-        replace("new WorldSelectionList.WorldListEntry(", "((WorldSelectionList) (Object) this).new WorldListEntry(")
         replace("import io.github.obabasamich.tidyfolders.compat.SelectableEntry;", "import net.minecraft.client.gui.components.SelectableEntry;")
         replace("ResourceLocation", "Identifier")
         replace("import net.minecraft.Util;", "import net.minecraft.util.Util;")

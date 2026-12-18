@@ -47,8 +47,14 @@ public abstract class PackSelectionScreenMixin extends Screen implements PackFol
     @Shadow
     @Final
     private Path packDir;
+    //? if >=1.21.9 {
     @Shadow
     private @Nullable EditBox search;
+    //?} else {
+    /*// No search box before 1.21.9
+    @Unique
+    private final @Nullable EditBox search = null;
+    *///?}
 
     @Shadow
     public abstract void onClose();
@@ -92,11 +98,20 @@ public abstract class PackSelectionScreenMixin extends Screen implements PackFol
         return PackFolders.directory(packDir, this.tidyfolders$folder);
     }
 
+    //? if >=1.21.9 {
     @WrapOperation(method = "filterEntries", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/packs/TransferableSelectionList;updateList(Ljava/util/stream/Stream;Lnet/minecraft/client/gui/screens/packs/PackSelectionModel$EntryBase;)V"))
     private void tidyfolders$showFolder(TransferableSelectionList list, Stream<PackSelectionModel.Entry> entries, PackSelectionModel.@Nullable EntryBase transferredEntry, Operation<Void> original, @Local(argsOnly = true) String search) {
         PackFolders.show((PackSelectionScreen) (Object) this, list, search, entries, shown -> original.call(list, shown, transferredEntry));
         this.tidyfolders$updateFolderWidgets();
     }
+    //?} else {
+    /*// Before 1.21.9 the screen fills each list itself and there is no search
+    @WrapOperation(method = "populateLists", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/packs/PackSelectionScreen;updateList(Lnet/minecraft/client/gui/screens/packs/TransferableSelectionList;Ljava/util/stream/Stream;)V"))
+    private void tidyfolders$showFolder(PackSelectionScreen screen, TransferableSelectionList list, Stream<PackSelectionModel.Entry> entries, Operation<Void> original) {
+        PackFolders.show(screen, list, "", entries, shown -> original.call(screen, list, shown));
+        this.tidyfolders$updateFolderWidgets();
+    }
+    *///?}
 
     /**
      * Keeps the drag and drop hint, the second line of the header, so it can show the path.

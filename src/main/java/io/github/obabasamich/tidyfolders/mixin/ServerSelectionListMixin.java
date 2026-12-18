@@ -107,6 +107,8 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
     @Override
     public void tidyfolders_setPathWidget(StringWidget pathWidget) {
         tidyfolders_pathWidget = pathWidget;
+        // The list may have changed folders before it got the widget (before 1.21.9 it is made before the header)
+        tidyfolders_updateCurrentPath();
     }
 
     /**
@@ -366,9 +368,14 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
      */
     @Unique
     private void tidyfolders_updateCurrentPath() {
+        if (tidyfolders_pathWidget == null) {
+            return;
+        }
         if (tidyfolders_isSearching()) {
             tidyfolders_pathWidget.setMessage(Component.translatable("debug.options.search").withColor(0xFFA0A0A0));
+            //? if >=1.21.9 {
             ((JoinMultiplayerScreenAccessor) screen).getLayout().arrangeElements();
+            //?}
             return;
         }
         List<String> path = new ArrayList<>();
@@ -379,7 +386,9 @@ public abstract class ServerSelectionListMixin extends ObjectSelectionList<Serve
         }
         Collections.reverse(path);
         tidyfolders_pathWidget.setMessage(FolderStyle.path(path));
+        //? if >=1.21.9 {
         ((JoinMultiplayerScreenAccessor) screen).getLayout().arrangeElements(); // Only refresh the layout positions instead of calling MultiplayerScreen#refreshWidgetPositions to avoid activating other mixins to prevent NPEs as this can run before all buttons are initialized.
+        //?}
     }
 
     @Mixin(ServerSelectionList.OnlineServerEntry.class)

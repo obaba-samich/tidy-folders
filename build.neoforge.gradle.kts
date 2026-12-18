@@ -17,11 +17,11 @@ base.archivesName = prop("archives_base_name")
 
 
 // The access transformer, plus what only older versions need: ServerSelectionList.Entry.matches was package-private
-// before 26.2 (vanilla's own overrides are opened too, so the recompiled game stays valid)
+// from 1.21.9, when it came, until 26.2 (vanilla's own overrides are opened too, so the recompiled game stays valid)
 val accessTransformerFile = layout.buildDirectory.file("accesstransformer.cfg").get().asFile.apply {
     parentFile.mkdirs()
     var text = rootProject.file("src/main/resources/META-INF/accesstransformer.cfg").readText()
-    if (minecraft.startsWith("1.") || minecraft.startsWith("26.1")) {
+    if (minecraft.startsWith("26.1") || minecraft in setOf("1.21.9", "1.21.10", "1.21.11")) {
         text += listOf("", "LANHeader", "NetworkServerEntry", "OnlineServerEntry").joinToString("") {
             "protected net.minecraft.client.gui.screens.multiplayer.ServerSelectionList\$Entry".replace("Entry", if (it.isEmpty()) "Entry" else it) +
                 " matches(Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList\$Entry;)Z\n"

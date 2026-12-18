@@ -43,7 +43,11 @@ import java.util.function.Consumer;
 public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldSelectionList.Entry> implements WorldListWidgetAccessor {
     @Shadow
     @Final
+    //? if >=1.21.9 {
     private Screen screen;
+    //?} else {
+    /*private net.minecraft.client.gui.screens.worldselection.SelectWorldScreen screen;
+    *///?}
     @Shadow
     private CompletableFuture<List<LevelSummary>> pendingLevels;
     @Shadow
@@ -117,6 +121,8 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
     @Override
     public void tidyfolders_setPathWidget(StringWidget pathWidget) {
         tidyfolders_pathWidget = pathWidget;
+        // The list may have changed folders before it got the widget (before 1.21.9 it is made before the header)
+        tidyfolders_updateCurrentPath(filter);
     }
 
     /**
@@ -457,10 +463,16 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
      */
     @Unique
     public void tidyfolders_updateCurrentPath(String search) {
+        if (tidyfolders_pathWidget == null) {
+            return;
+        }
         // Update the path widget to search results if searching
         if (!search.isEmpty()) {
             tidyfolders_pathWidget.setMessage(Component.translatable("debug.options.search").withColor(0xFFA0A0A0));
+            // Before 1.21.9 the path spans the screen and needs no new layout
+            //? if >=1.21.9 {
             ((SelectWorldScreenAccessor) screen).invokeRepositionElements();
+            //?}
             return;
         }
         // Update the path widget to the full path if not searching
@@ -472,7 +484,10 @@ public abstract class WorldSelectionListMixin extends ObjectSelectionList<WorldS
         }
         Collections.reverse(path);
         tidyfolders_pathWidget.setMessage(FolderStyle.path(path));
+        // Before 1.21.9 the path spans the screen and needs no new layout
+        //? if >=1.21.9 {
         ((SelectWorldScreenAccessor) screen).invokeRepositionElements();
+        //?}
     }
 
     @Mixin(WorldSelectionList.WorldListEntry.class)

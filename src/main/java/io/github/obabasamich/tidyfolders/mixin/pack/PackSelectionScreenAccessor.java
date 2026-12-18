@@ -23,11 +23,16 @@ public interface PackSelectionScreenAccessor {
 	@Accessor("model")
 	PackSelectionModel tidyfolders$getModel();
 
+	//? if >=1.21.9 {
 	@Invoker("populateLists")
 	void tidyfolders$populateLists(PackSelectionModel.@Nullable EntryBase transferredEntry);
 
 	@Accessor("search")
 	@Nullable EditBox tidyfolders$getSearch();
+	//?} else {
+	/*@Invoker("populateLists")
+	void tidyfolders$populateLists();
+	*///?}
 
 	@Invoker("reload")
 	void tidyfolders$reload();

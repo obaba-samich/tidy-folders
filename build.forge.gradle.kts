@@ -18,11 +18,11 @@ base.archivesName = prop("archives_base_name")
 
 
 // The access transformer, plus what only older versions need: ServerSelectionList.Entry.matches was package-private
-// before 26.2 (vanilla's own overrides are opened too, so the recompiled game stays valid)
+// from 1.21.9, when it came, until 26.2 (vanilla's own overrides are opened too, so the recompiled game stays valid)
 val accessTransformerFile = layout.buildDirectory.file("accesstransformer.cfg").get().asFile.apply {
     parentFile.mkdirs()
     var text = rootProject.file("src/main/resources/META-INF/accesstransformer.cfg").readText()
-    if (minecraftVersion.startsWith("1.") || minecraftVersion.startsWith("26.1")) {
+    if (minecraftVersion.startsWith("26.1") || minecraftVersion in setOf("1.21.9", "1.21.10", "1.21.11")) {
         text += listOf("", "LANHeader", "NetworkServerEntry", "OnlineServerEntry").joinToString("") {
             "protected net.minecraft.client.gui.screens.multiplayer.ServerSelectionList\$Entry".replace("Entry", if (it.isEmpty()) "Entry" else it) +
                 " matches(Lnet/minecraft/client/gui/screens/multiplayer/ServerSelectionList\$Entry;)Z\n"
@@ -57,10 +57,28 @@ repositories {
     mavenCentral()
 }
 
+// Forge only ships MixinExtras from 1.21.9, so older versions carry it inside the jar (Forge's jar-in-jar)
+val mixinExtras = "0.5.3"
+val bundleMixinExtras = minecraftVersion.startsWith("1.21") && (minecraftVersion.removePrefix("1.21").removePrefix(".").toIntOrNull() ?: 0) < 9
+val mixinExtrasJar: Configuration by configurations.creating { isTransitive = false }
+
 dependencies {
     // Annotations only; older Minecraft versions don't ship jspecify
     compileOnly("org.jspecify:jspecify:1.0.0")
     implementation(minecraft.dependency("net.minecraftforge:forge:${dep("forge")}"))
+    if (bundleMixinExtras) {
+        compileOnly("io.github.llamalad7:mixinextras-common:$mixinExtras")
+        implementation("io.github.llamalad7:mixinextras-forge:$mixinExtras")
+        mixinExtrasJar("io.github.llamalad7:mixinextras-forge:$mixinExtras")
+    }
+}
+
+// The jar-in-jar list Forge reads to load MixinExtras as its own mod
+val jarJarMetadata = layout.buildDirectory.file("jarjar/metadata.json").get().asFile.apply {
+    parentFile.mkdirs()
+    writeText("""{"jars":[{"identifier":{"group":"io.github.llamalad7","artifact":"mixinextras-forge"},""" +
+        """"version":{"range":"[$mixinExtras,)","artifactVersion":"$mixinExtras"},""" +
+        """"path":"META-INF/jarjar/mixinextras-forge-$mixinExtras.jar","isObfuscated":false}]}""")
 }
 
 java {
@@ -97,6 +115,10 @@ tasks.named<ProcessResources>("processResources") {
 }
 
 tasks.named<Jar>("jar") {
+    if (bundleMixinExtras) {
+        from(mixinExtrasJar) { into("META-INF/jarjar") }
+        from(jarJarMetadata) { into("META-INF/jarjar") }
+    }
     // Forge finds mixin configs through the jar manifest
     manifest.attributes("MixinConfigs" to "tidyfolders.mixins.json")
     from(rootProject.file("LICENSE")) { rename { "LICENSE_tidyfolders" } }

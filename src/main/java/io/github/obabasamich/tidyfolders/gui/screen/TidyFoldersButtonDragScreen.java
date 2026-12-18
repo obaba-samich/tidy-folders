@@ -55,11 +55,7 @@ public class TidyFoldersButtonDragScreen extends Screen {
 
         SpriteIconButton buttonOptions = addRenderableWidget(SpriteIconButton.builder(Component.translatable("tidyfolders:options.optionsButton"), unused -> {}, true)
                 .size(20, 20)
-                .sprite(new WidgetSprites(
-                        TidyFolders.OPTIONS_BUTTON_ENABLED,
-                        TidyFolders.OPTIONS_BUTTON_DISABLED,
-                        TidyFolders.OPTIONS_BUTTON_FOCUSED
-                ), 20, 20)
+                .sprite(new WidgetSprites(TidyFolders.OPTIONS_BUTTON_ENABLED, TidyFolders.OPTIONS_BUTTON_DISABLED, TidyFolders.OPTIONS_BUTTON_FOCUSED), 20, 20)
                 .build()
         );
         buttonOptions.setPosition(options.getValue(options.optionsButtonX), options.optionsButtonY.get());

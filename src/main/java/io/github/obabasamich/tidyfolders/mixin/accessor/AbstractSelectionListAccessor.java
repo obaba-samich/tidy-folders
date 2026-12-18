@@ -16,7 +16,9 @@ public interface AbstractSelectionListAccessor {
     @Accessor("children")
     List<LayoutElement> tidyfolders$getChildren();
 
+    //? if >=1.21.9 {
     @Invoker("repositionEntries")
     void tidyfolders$repositionEntries();
+    //?}
 
 }

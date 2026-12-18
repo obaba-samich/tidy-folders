@@ -98,12 +98,16 @@ public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry
         return type;
     }
 
+    //? if >=1.21.9 {
     @Override
+    //?}
     public boolean matches(@NotNull ServerSelectionList.Entry entry) {
         return entry instanceof AbstractMultiplayerEntry other && other.getType() == getType();
     }
 
+    //? if >=1.21.9 {
     @Override
+    //?}
     public void join() {
         entrySelectionConfirmed(((JoinMultiplayerScreenAccessor) screen).getServerSelectionList());
     }
@@ -231,8 +235,12 @@ public abstract class AbstractMultiplayerEntry extends ServerSelectionList.Entry
 
     @Override
     public void close() {
+        //? if >=1.21.9 {
         if (!customIconTexture.isClosed()) {
             customIconTexture.close();
         }
+        //?} else {
+        /*customIconTexture.close();
+        *///?}
     }
 }

@@ -134,11 +134,34 @@ public abstract class SelectWorldScreenMixin extends Screen {
      *
      * @see #tidyfolders_pathWidget pathWidget
      */
+    //? if >=1.21.9 {
     @Inject(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/LinearLayout;addChild(Lnet/minecraft/client/gui/layouts/LayoutElement;)Lnet/minecraft/client/gui/layouts/LayoutElement;", ordinal = 0))
     private void tidyfolders_modifyHeader(CallbackInfo ci, @Local(ordinal = 0) LinearLayout header) {
         if (tidyfolders_pathWidget == null) tidyfolders_pathWidget = new StringWidget(Component.empty(), font);
         header.addChild(tidyfolders_pathWidget);
     }
+    //?} else {
+    /*// Before 1.21.9 there is no header layout: the path goes under the title, and the search box and list move down
+    @Inject(method = "init", at = @At("HEAD"))
+    private void tidyfolders_modifyHeader(CallbackInfo ci) {
+        Component path = tidyfolders_pathWidget == null ? Component.empty() : tidyfolders_pathWidget.getMessage();
+        tidyfolders_pathWidget = new StringWidget(0, 20, width, 9, path, font).alignCenter();
+    }
+
+    @Inject(method = "init", at = @At("TAIL"))
+    private void tidyfolders_placeHeader(CallbackInfo ci) {
+        addRenderableWidget(tidyfolders_pathWidget);
+        searchBox.setY(32);
+        list.setRectangle(list.getWidth(), list.getBottom() - 56, list.getX(), 56);
+    }
+    *///?}
+
+    // Where the footer buttons are made: their own method from 1.21.9, init before that
+    //? if >=1.21.9 {
+    private static final String TF_FOOTER = "createFooterButtons";
+    //?} else {
+    /*private static final String TF_FOOTER = "init";
+    *///?}
 
     /**
      * Adds the 'back', 'move entry back', 'new folder', and 'options' buttons to the screen.
@@ -147,7 +170,11 @@ public abstract class SelectWorldScreenMixin extends Screen {
      * The 'move entry back' button moves the selected entry to the parent folder.
      * The 'new folder' button opens a screen to create a new folder and stores it in {@link #tidyfolders_newEntry newFolder}.
      */
+    //? if >=1.21.9 {
     @Inject(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/worldselection/SelectWorldScreen;createFooterButtons(Ljava/util/function/Consumer;Lnet/minecraft/client/gui/screens/worldselection/WorldSelectionList;)V"))
+    //?} else {
+    /*@Inject(method = "init", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/Button;builder(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;)Lnet/minecraft/client/gui/components/Button$Builder;", ordinal = 0))
+    *///?}
     private void tidyfolders_addButtons(CallbackInfo ci) {
         ((WorldListWidgetAccessor) list).tidyfolders_setPathWidget(tidyfolders_pathWidget);
         tidyfolders_toolbar = new FolderToolbar(this, new FolderToolbar.Target(
@@ -187,10 +214,13 @@ public abstract class SelectWorldScreenMixin extends Screen {
     /**
      * Updates the positions of the added buttons according to the options. Called when the screen is reinitialized or resized.
      */
+    // Before 1.21.9 the screen has no repositionElements of its own: a resize runs init again, which adds the toolbar
+    //? if >=1.21.9 {
     @Inject(method = "repositionElements", at = @At("RETURN"))
     private void tidyfolders_refreshWidgetPositions(CallbackInfo ci) {
         tidyfolders_toolbar.reposition();
     }
+    //?}
 
     /**
      * Modifies the 'select' button to be able to open folders.
@@ -198,7 +228,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
     @Definition(id = "builder", method = "Lnet/minecraft/client/gui/components/Button;builder(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;)Lnet/minecraft/client/gui/components/Button$Builder;")
     @Definition(id = "PLAY_WORLD", field = "Lnet/minecraft/world/level/storage/LevelSummary;PLAY_WORLD:Lnet/minecraft/network/chat/Component;")
     @Expression("builder(PLAY_WORLD, ?)")
-    @ModifyArg(method = "createFooterButtons", at = @At("MIXINEXTRAS:EXPRESSION"))
+    @ModifyArg(method = TF_FOOTER, at = @At("MIXINEXTRAS:EXPRESSION"))
     private Button.OnPress tidyfolders_modifySelectButton(Button.OnPress selectAction) {
         return button -> {
             if (list.getSelected() instanceof SingleplayerFolderEntry folderEntry) {
@@ -213,7 +243,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
     @Definition(id = "builder", method = "Lnet/minecraft/client/gui/components/Button;builder(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;)Lnet/minecraft/client/gui/components/Button$Builder;")
     @Definition(id = "translatable", method = "Lnet/minecraft/network/chat/Component;translatable(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;")
     @Expression("builder(translatable('selectWorld.edit'), ?)")
-    @ModifyArg(method = "createFooterButtons", at = @At("MIXINEXTRAS:EXPRESSION"))
+    @ModifyArg(method = TF_FOOTER, at = @At("MIXINEXTRAS:EXPRESSION"))
     private Button.OnPress tidyfolders_modifyEditButton(Button.OnPress editAction) {
         return button -> {
             if (list.getSelected() instanceof AbstractSingleplayerEntry entry) {
@@ -228,7 +258,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
     @Definition(id = "builder", method = "Lnet/minecraft/client/gui/components/Button;builder(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;)Lnet/minecraft/client/gui/components/Button$Builder;")
     @Definition(id = "translatable", method = "Lnet/minecraft/network/chat/Component;translatable(Ljava/lang/String;)Lnet/minecraft/network/chat/MutableComponent;")
     @Expression("builder(translatable('selectWorld.delete'), ?)")
-    @ModifyArg(method = "createFooterButtons", at = @At("MIXINEXTRAS:EXPRESSION"))
+    @ModifyArg(method = TF_FOOTER, at = @At("MIXINEXTRAS:EXPRESSION"))
     private Button.OnPress tidyfolders_modifyDeleteButton(Button.OnPress deleteAction) {
         return button -> {
             if (list.getSelected() instanceof AbstractSingleplayerEntry entry) {
@@ -241,7 +271,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
     /**
      * Saves the 'cancel' button instance in a field so its text can be changed.
      */
-    @ModifyExpressionValue(method = "createFooterButtons", slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/network/chat/CommonComponents;GUI_BACK:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETSTATIC)), at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/Button$Builder;build()Lnet/minecraft/client/gui/components/Button;", ordinal = 0))
+    @ModifyExpressionValue(method = TF_FOOTER, slice = @Slice(from = @At(value = "FIELD", target = "Lnet/minecraft/network/chat/CommonComponents;GUI_BACK:Lnet/minecraft/network/chat/Component;", opcode = Opcodes.GETSTATIC)), at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/Button$Builder;build()Lnet/minecraft/client/gui/components/Button;", ordinal = 0))
     private Button tidyfolders_setCancelButton(Button buttonCancel) {
         return tidyfolders_buttonCancel = buttonCancel;
     }
@@ -252,7 +282,7 @@ public abstract class SelectWorldScreenMixin extends Screen {
     @Definition(id = "builder", method = "Lnet/minecraft/client/gui/components/Button;builder(Lnet/minecraft/network/chat/Component;Lnet/minecraft/client/gui/components/Button$OnPress;)Lnet/minecraft/client/gui/components/Button$Builder;")
     @Definition(id = "GUI_BACK", field = "Lnet/minecraft/network/chat/CommonComponents;GUI_BACK:Lnet/minecraft/network/chat/Component;")
     @Expression("builder(GUI_BACK, ?)")
-    @ModifyArg(method = "createFooterButtons", at = @At("MIXINEXTRAS:EXPRESSION"))
+    @ModifyArg(method = TF_FOOTER, at = @At("MIXINEXTRAS:EXPRESSION"))
     private Button.OnPress tidyfolders_modifyCancelButton(Button.OnPress cancelAction) {
         return button -> {
             if (!((WorldListWidgetAccessor) list).tidyfolders_setCurrentFolderToParent()) cancelAction.onPress(button);
@@ -327,7 +357,8 @@ public abstract class SelectWorldScreenMixin extends Screen {
         } else if (selectedEntry instanceof AbstractEntry<?, ?> abstractEntry) {
             abstractEntry.updateScreenButtonStates(tidyfolders$playWorldButton(), tidyfolders$editButton(), deleteButton, tidyfolders$recreateButton());
         }
-        tidyfolders_toolbar.update();
+        // Before 1.21.9 the buttons are updated during init, before the toolbar is added
+        if (tidyfolders_toolbar != null) tidyfolders_toolbar.update();
         tidyfolders_buttonCancel.setMessage(((WorldListWidgetAccessor) list).tidyfolders_isRootFolder() ? CommonComponents.GUI_CANCEL : CommonComponents.GUI_BACK);
         if (!searchBox.getValue().isEmpty()) {
             // Folders found by search can only be opened: moving, editing and deleting work in the open folder

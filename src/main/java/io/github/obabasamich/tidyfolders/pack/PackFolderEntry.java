@@ -65,7 +65,11 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
     private final Button moveInto;
 
     public PackFolderEntry(TransferableSelectionList list, PackSelectionScreen screen, String folder, String name, @Nullable Identifier icon, int color, List<PackSelectionModel.Entry> packs, int folders) {
+        //? if >=1.21.9 {
         list.super();
+        //?} else {
+        /*super(Minecraft.getInstance(), list, new io.github.obabasamich.tidyfolders.compat.FolderPack(Component.literal(name)));
+        *///?}
         this.list = list;
         this.screen = screen;
         this.folder = folder;
@@ -186,10 +190,18 @@ public class PackFolderEntry extends TransferableSelectionList.Entry {
     }
 
     // Opening, moving or selecting rebuilds the list, so this entry is gone afterwards
+    //? if >=1.21.9 {
     @Override
     public boolean shouldTakeFocusAfterInteraction() {
         return false;
     }
+    //?} else {
+    /*// Enter on a selected row: vanilla would select the pack, a folder opens instead
+    @Override
+    public void keyboardSelection() {
+        PackFolders.open(screen, folder);
+    }
+    *///?}
 
     @Override
     public Component getNarration() {

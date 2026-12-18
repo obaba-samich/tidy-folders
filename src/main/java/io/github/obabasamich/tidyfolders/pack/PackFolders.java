@@ -35,6 +35,12 @@ import java.util.stream.Stream;
  * like file/Faithful/x.zip. Based on Organize by Creeperkatze (LGPL-3.0, relicensed here under GPL-3.0).
  */
 public final class PackFolders {
+    //? if >=1.21.9 {
+    private static final int TF_FIRST_ROW = 1;
+    //?} else {
+    /*private static final int TF_FIRST_ROW = 0;
+    *///?}
+
     private static final String FILE_PREFIX = "file/";
     private static final int MAX_DEPTH = 8;
     private static final int ENTRY_HEIGHT = 36;
@@ -144,16 +150,22 @@ public final class PackFolders {
             }
         }
         List<LayoutElement> rows = ((AbstractSelectionListAccessor) list).tidyfolders$getChildren();
-        // The first row is the header
-        int index = 1;
+        // The first row is the header (before 1.21.9 the header isn't a row)
+        int index = TF_FIRST_ROW;
         for (Map.Entry<String, List<PackSelectionModel.Entry>> subfolder : subfolders.entrySet()) {
             String path = join(folder, subfolder.getKey());
             Identifier icon = PackFolderIcons.get(packDir.resolve(path));
             PackFolderEntry entry = new PackFolderEntry(list, screen, path, subfolder.getKey(), icon, PackFolderMeta.color(packDir.resolve(path)), subfolder.getValue(), countFolders(packDir.resolve(path)));
+            //? if >=1.21.9 {
             entry.setHeight(ENTRY_HEIGHT);
             rows.add(index++, entry);
+            //?} else {
+            /*((List) rows).add(index++, entry);
+            *///?}
         }
+        //? if >=1.21.9 {
         ((AbstractSelectionListAccessor) list).tidyfolders$repositionEntries();
+        //?}
         list.refreshScrollAmount();
     }
 
@@ -172,7 +184,7 @@ public final class PackFolders {
         });
         found.sort(NAME_ORDER);
         List<LayoutElement> rows = ((AbstractSelectionListAccessor) list).tidyfolders$getChildren();
-        int index = 1;
+        int index = TF_FIRST_ROW;
         for (String path : found) {
             List<PackSelectionModel.Entry> inside = packs.stream().filter(pack -> {
                 String packFolder = folderOf(pack);
@@ -180,10 +192,16 @@ public final class PackFolders {
             }).toList();
             Path dir = packDir.resolve(path);
             PackFolderEntry entry = new PackFolderEntry(list, screen, path, childName(path, parent(path)), PackFolderIcons.get(dir), PackFolderMeta.color(dir), inside, countFolders(dir));
+            //? if >=1.21.9 {
             entry.setHeight(ENTRY_HEIGHT);
             rows.add(index++, entry);
+            //?} else {
+            /*((List) rows).add(index++, entry);
+            *///?}
         }
+        //? if >=1.21.9 {
         ((AbstractSelectionListAccessor) list).tidyfolders$repositionEntries();
+        //?}
         list.refreshScrollAmount();
     }
 
@@ -237,11 +255,15 @@ public final class PackFolders {
         ((PackFolderScreen) screen).tidyfolders$setFolder(folder);
         PackSelectionScreenAccessor accessor = (PackSelectionScreenAccessor) screen;
         // Opening a folder found by search shows the folder itself
+        //? if >=1.21.9 {
         EditBox search = accessor.tidyfolders$getSearch();
         if (search != null && !search.getValue().isEmpty()) {
             search.setValue("");
         }
         accessor.tidyfolders$populateLists(null);
+        //?} else {
+        /*accessor.tidyfolders$populateLists();
+        *///?}
         TransferableSelectionList available = accessor.tidyfolders$getAvailablePackList();
         if (available != null) {
             available.setScrollAmount(0.0);
@@ -271,7 +293,7 @@ public final class PackFolders {
                 return null;
             }
             relative = path;
-        } else if (entry instanceof TransferableSelectionList.PackEntry pack && pack.getPackId().startsWith(FILE_PREFIX)) {
+        } else if (entry instanceof TransferableSelectionList.Entry pack && pack.getPackId().startsWith(FILE_PREFIX)) {
             relative = pack.getPackId().substring(FILE_PREFIX.length());
         } else {
             return null;

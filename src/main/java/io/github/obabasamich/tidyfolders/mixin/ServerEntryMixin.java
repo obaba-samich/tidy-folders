@@ -27,7 +27,12 @@ public abstract class ServerEntryMixin {
     /**
      * Gets the size of our entry list instead of the vanilla one.
      */
+    // The row is drawn by render before 1.21.9
+    //? if >=1.21.9 {
     @Redirect(method = {"extractContent", "keyPressed", "mouseClicked"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ServerList;size()I"))
+    //?} else {
+    /*@Redirect(method = {"render", "keyPressed", "mouseClicked"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ServerList;size()I"))
+    *///?}
     private int tidyfolders_size(ServerList instance) {
         return tidyfolders_list().tidyfolders_getCurrentEntries().size();
     }
