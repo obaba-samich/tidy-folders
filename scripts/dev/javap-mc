@@ -1,0 +1,8 @@
+#!/bin/bash
+# javap-mc <minecraft version> [javap options] <class...>: javap on a Minecraft class, with Mojang's names.
+# Uses the jars Loom has already set up, so build that version once first.
+v=$1; shift
+J=$(ls ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/$v-loom.mappings*/minecraft-merged-*.jar \
+       ~/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-clientonly-deobf/$v/*.jar 2>/dev/null | grep -v sources | head -1)
+[ -z "$J" ] && { echo "no Minecraft jar for $v (build it once first)" >&2; exit 1; }
+exec "${JAVA_HOME:-$HOME/.jdks/jdk-25.0.5.1+2}/bin/javap" -p -cp "$J" "$@"
